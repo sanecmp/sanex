@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from sanex.model.window import AtspiWindow, WindowRole
 
+
 def test_window_snapshot_is_strict_and_frozen(atspi_payload: dict[str, Any]) -> None:
     sample = atspi_payload["children"][0]
     window = AtspiWindow(

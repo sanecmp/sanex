@@ -131,7 +131,8 @@ class ProcessObserver:
         return tuple(match for pid, match in current.items() if pid not in visible)
 
     def _identify(
-        self, process: ProcessIdentity, context: ApplicationContext, sess_ident: str, matchers: tuple[AppRuleMatcher, ...],
+        self, process: ProcessIdentity, context: ApplicationContext, sess_ident: str,
+        matchers: tuple[AppRuleMatcher, ...],
         *, game: bool, unique: bool,
     ) -> ApplicationMatch | None:
         environment = context.read_environment(process)

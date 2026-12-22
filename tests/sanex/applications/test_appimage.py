@@ -14,7 +14,8 @@ MOUNT = "/tmp/.mount_BambuS123456"
 EXECUTABLE = f"{MOUNT}/usr/bin/bambustu_main"
 
 def test_appimage_launches_share_an_identity_across_temporary_mounts(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     first = process_create(exe=EXECUTABLE, name="bambustu_main", environment={"APPIMAGE": IMAGE, "APPDIR": MOUNT})
     second_mount = "/tmp/.mount_BambuS654321"
@@ -31,7 +32,8 @@ def test_appimage_launches_share_an_identity_across_temporary_mounts(
     assert groups[0].ident != groups[1].ident
 
 def test_appimages_with_the_same_executable_name_remain_distinct(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe=EXECUTABLE, environment={"APPIMAGE": IMAGE, "APPDIR": MOUNT})
     other_image = "/home/example/Other/BambuStudio.AppImage"
@@ -42,7 +44,8 @@ def test_appimages_with_the_same_executable_name_remain_distinct(
     assert [group.application.ident for group in groups] == [f"appimage:{IMAGE}", f"appimage:{other_image}"]
 
 def test_appimage_workers_group_but_inherited_hints_do_not_claim_external_programs(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     environment = {"APPIMAGE": IMAGE, "APPDIR": MOUNT}
     parent = process_create(exe=EXECUTABLE, environment=environment)
@@ -96,7 +99,8 @@ def test_appimage_without_readable_environment_preserves_raw_process_identity(
     assert group.process == process
 
 def test_appimage_identity_is_independent_of_desktop_launcher_hints(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe=EXECUTABLE, environment={
         "APPIMAGE": IMAGE, "APPDIR": MOUNT,

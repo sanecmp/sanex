@@ -1,11 +1,11 @@
 """Lifecycle management for privileged per-session window-agent processes."""
 
 import asyncio
-from asyncio import wait_for as wait_for_timeout
 import logging
 import math
 import os
 import socket
+from asyncio import wait_for as wait_for_timeout
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -159,7 +159,7 @@ class WindowAgentManager:
         child_owned = True
 
         try:
-            parent_socket.setblocking(False)
+            parent_socket.setblocking(False)  # noqa: FBT003 - stdlib socket API
             process = await self._launch(session, child_socket.fileno())
             child_owned = False
             child_socket.close()

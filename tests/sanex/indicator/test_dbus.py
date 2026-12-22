@@ -1,5 +1,6 @@
 """Tests for StatusNotifierItem and DBusMenu adapters."""
 
+import asyncio
 from collections.abc import AsyncIterator, Callable
 from types import SimpleNamespace
 
@@ -9,6 +10,7 @@ from dbus_fast import DBusError, Message, Variant
 from dbus_fast.aio import MessageBus
 from dbus_fast.constants import MessageType, NameFlag, RequestNameReply
 
+from sanex.exceptions import IndicatorError
 from sanex.indicator.dbus import (
     ABOUT_ITEM,
     BREAK_ITEM,
@@ -29,8 +31,6 @@ from sanex.indicator.dbus import (
 from sanex.indicator.presentation import IndicatorPresentationBuilder
 from sanex.model.indicator import IndicatorStatus
 
-import asyncio
-from sanex.exceptions import IndicatorError
 
 class FakeBus:
     def __init__(
@@ -158,9 +158,11 @@ def test_builds_stable_menu_and_dispatches_about_action() -> None:
     assert opened == [True]
 
 @pytest.mark.parametrize(
-    "previous_status, status, expected_labels",
+    ("previous_status", "status", "expected_labels"),
     [
-        pytest.param(None, IndicatorStatus(remaining=None, break_duration=0), {STATUS_ITEM: "No time limit"}, id="reconnected"),
+        pytest.param(
+            None, IndicatorStatus(remaining=None, break_duration=0), {STATUS_ITEM: "No time limit"}, id="reconnected",
+        ),
         pytest.param(
             IndicatorStatus(remaining=None, break_duration=0), None,
             {STATUS_ITEM: "Sanex service is unavailable"}, id="disconnected",
@@ -195,7 +197,10 @@ async def test_updates_cached_menu_labels_without_rebuilding_layout(
     assert message.member == "ItemsPropertiesUpdated"
     assert message.signature == "a(ia{sv})a(ias)"
     assert message.body == [
-        [(ident, {"label": Variant("s", label), "enabled": Variant("b", False)}) for ident, label in expected_labels.items()],
+        [
+            (ident, {"label": Variant("s", label), "enabled": Variant("b", False)})
+            for ident, label in expected_labels.items()
+        ],
         [],
     ]
 
@@ -225,7 +230,7 @@ async def test_updates_existing_labels_when_break_item_is_added_or_removed(
     assert (BREAK_ITEM in menu.model.list_child_idents()) == (presentation.break_label is not None)
 
 @pytest.mark.parametrize(
-    "break_duration, expected_layouts",
+    ("break_duration", "expected_layouts"),
     [pytest.param(0, [], id="unchanged"), pytest.param(60, [[2, ROOT_ITEM]], id="break-added")],
 )
 @pytest.mark.asyncio
@@ -325,7 +330,9 @@ async def test_registers_and_unexports_desktop_item() -> None:
 async def test_waits_for_watcher_started_after_indicator(error_name: str) -> None:
     bus = FakeBus()
     bus.watcher_error = f"org.freedesktop.DBus.Error.{error_name}"
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
 
     assert await service.start()
     assert not bus.disconnected
@@ -344,7 +351,9 @@ async def test_waits_for_watcher_started_after_indicator(error_name: str) -> Non
 @pytest.mark.asyncio
 async def test_registers_again_after_watcher_restart() -> None:
     bus = FakeBus()
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
     assert await service.start()
     bus.registered.clear()
 
@@ -378,7 +387,9 @@ async def test_does_not_miss_watcher_arriving_during_registration() -> None:
         return response
 
     bus.call = register_during_call
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
 
     assert await service.start()
     await bus.registered.wait()
@@ -389,7 +400,9 @@ async def test_does_not_miss_watcher_arriving_during_registration() -> None:
 @pytest.mark.asyncio
 async def test_close_cancels_pending_watcher_registration() -> None:
     bus = FakeBus()
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
     assert await service.start()
     pending = asyncio.Event()
     cancelled = asyncio.Event()
@@ -416,7 +429,9 @@ async def test_close_cancels_pending_watcher_registration() -> None:
 async def test_does_not_hide_unexpected_watcher_error() -> None:
     bus = FakeBus()
     bus.watcher_error = "org.freedesktop.DBus.Error.AccessDenied"
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
 
     with pytest.raises(IndicatorError, match="AccessDenied"):
         await service.start()
@@ -458,15 +473,20 @@ def test_updates_item_and_menu_together() -> None:
     assert service._menu.model.presentation == normal
 
 @pytest.mark.parametrize(
-    "step", ["connect", "instance_name", "item_name", f"export:{STATUS_ITEM_PATH}", f"export:{MENU_PATH}", "match", "register"],
+    "step",
+    ["connect", "instance_name", "item_name", f"export:{STATUS_ITEM_PATH}", f"export:{MENU_PATH}", "match", "register"],
 )
 @pytest.mark.parametrize("cancel", [False, True], ids=["error", "cancel"])
 @pytest.mark.asyncio
 async def test_start_releases_partial_registration(step: str, cancel: bool) -> None:
 
     bus = FakeBus()
-    bus.failures[step] = asyncio.CancelledError("registration interrupted") if cancel else OSError("registration interrupted")
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    bus.failures[step] = (
+        asyncio.CancelledError("registration interrupted") if cancel else OSError("registration interrupted")
+    )
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
     expected = asyncio.CancelledError if cancel else IndicatorError
 
     with pytest.raises(expected, match="registration interrupted"):
@@ -480,7 +500,9 @@ async def test_start_releases_partial_registration(step: str, cancel: bool) -> N
 @pytest.mark.asyncio
 async def test_close_unexports_every_interface_despite_error() -> None:
     bus = FakeBus()
-    service = IndicatorDesktopService(IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus)
+    service = IndicatorDesktopService(
+        IndicatorPresentationBuilder("1.2.3").build(None), lambda: None, bus_factory=lambda: bus,
+    )
     await service.start()
     bus.failures[f"unexport:{STATUS_ITEM_PATH}"] = OSError("unexport denied")
 

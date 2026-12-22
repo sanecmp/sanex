@@ -9,6 +9,7 @@ from sanex.accounting.runtime import AccountRuntime
 from sanex.accounting.schedule import ActiveRange
 from sanex.model.state import decode_runtime_state
 
+
 def active_range(config_payload: dict[str, Any], occurrence_date: date) -> ActiveRange:
     """Build a selected range from the shared configuration fixture."""
     config = decode_config(config_payload)

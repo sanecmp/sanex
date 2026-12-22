@@ -5,8 +5,8 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
-
 from sanelib.protocol import decode_config
+
 from sanex.applications.desktop import DesktopCatalog
 from sanex.exceptions import ProcessError
 from sanex.model.process import ProcessIdentity
@@ -14,6 +14,7 @@ from sanex.model.window import AtspiWindow, WindowRole
 from sanex.platform.process import ProcessReader, ProcessWindowGroup, WindowProcessResolver
 from sanex.service.applications import create_application_resolver, get_process_rules
 from sanex.service.process_observation import SEARCH_SECONDS, ProcessObserver
+
 
 def write_process(proc_root: Path, sample: dict[str, Any]) -> None:
     """Create a minimal procfs-like process directory from fixture data."""

@@ -12,6 +12,7 @@ from sanex.model.session import LoginSession, SessionState, SessionType
 from sanex.model.state import decode_runtime_state
 from sanex.storage.activity import ActivityStore
 
+
 def observed_session(runtime_payload: dict[str, Any], ident: str = "3") -> LoginSession:
     """Build a graphical session aligned with the runtime fixture."""
     started = runtime_payload["sess_runs"][0]["started"]

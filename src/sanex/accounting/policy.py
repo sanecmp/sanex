@@ -12,6 +12,7 @@ from .schedule import ScheduleResolver, ScheduleSpan
 from .session import SessionQuota
 from .validation import require_nonnegative
 
+
 class SessionDenial(StrEnum):
     """Reason why one observed login session must be terminated."""
 

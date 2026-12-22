@@ -10,6 +10,7 @@ import pytest
 from sanex.exceptions import ConfigError, StorageError
 from sanex.storage.config import ConfigStore
 
+
 def encode_payload(payload: object) -> bytes:
     """Encode a fixture payload without changing its data."""
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()

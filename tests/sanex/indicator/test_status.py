@@ -85,14 +85,15 @@ def test_unlimited_interval_only_uses_schedule_boundary(
     assert status.remaining == 3600
     assert status.break_duration == 0
 
+# Naive wall-clock times are localized with replace(tzinfo=...) in the test body.
 @pytest.mark.parametrize(
     ("local", "since", "till", "expected"),
     [
-        pytest.param(datetime(2026, 10, 25, 2, 10, fold=1), 120, 150, 1200, id="second-occurrence"),
-        pytest.param(datetime(2026, 10, 25, 2, 45), 120, 180, 4500, id="repeat-inside-interval"),
-        pytest.param(datetime(2026, 10, 25, 2, 45), 150, 180, 900, id="repeat-before-interval"),
-        pytest.param(datetime(2026, 3, 29, 1, 55), 60, 150, 300, id="skip-interval-end"),
-        pytest.param(datetime(2026, 3, 29, 1, 55), 60, 210, 2100, id="skip-inside-interval"),
+        pytest.param(datetime(2026, 10, 25, 2, 10, fold=1), 120, 150, 1200, id="second-occurrence"),  # noqa: DTZ001
+        pytest.param(datetime(2026, 10, 25, 2, 45), 120, 180, 4500, id="repeat-inside-interval"),  # noqa: DTZ001
+        pytest.param(datetime(2026, 10, 25, 2, 45), 150, 180, 900, id="repeat-before-interval"),  # noqa: DTZ001
+        pytest.param(datetime(2026, 3, 29, 1, 55), 60, 150, 300, id="skip-interval-end"),  # noqa: DTZ001
+        pytest.param(datetime(2026, 3, 29, 1, 55), 60, 210, 2100, id="skip-inside-interval"),  # noqa: DTZ001
     ],
 )
 def test_remaining_follows_clock_changes(

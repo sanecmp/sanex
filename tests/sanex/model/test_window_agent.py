@@ -15,6 +15,7 @@ from sanex.model.window_agent import (
     encode_response,
 )
 
+
 def sample_window() -> AtspiWindow:
     return AtspiWindow(
         bus=":1.188",

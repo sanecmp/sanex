@@ -77,7 +77,9 @@ class DesktopCatalog:
 
         return name
 
-def identify_desktop(process: ProcessIdentity, context: ApplicationContext, catalog: DesktopCatalog) -> ApplicationMatch | None:
+def identify_desktop(
+    process: ProcessIdentity, context: ApplicationContext, catalog: DesktopCatalog,
+) -> ApplicationMatch | None:
     """Use a launcher's desktop-file basename, not arbitrary user-supplied paths."""
     environment = context.read_environment(process)
     launcher_pid = environment.get("GIO_LAUNCHED_DESKTOP_FILE_PID")
@@ -96,4 +98,6 @@ def identify_desktop(process: ProcessIdentity, context: ApplicationContext, cata
     if desktop_id is None:
         return None
 
-    return ApplicationMatch(process, ApplicationIdentity(ident=f"desktop:{desktop_id}", name=catalog.find_name(desktop_id)))
+    return ApplicationMatch(
+        process, ApplicationIdentity(ident=f"desktop:{desktop_id}", name=catalog.find_name(desktop_id)),
+    )

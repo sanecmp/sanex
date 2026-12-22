@@ -7,6 +7,7 @@ from ..utils.resources import close_async_resources
 from .atspi import create_addressed_bus
 from .dbus import DBUS_OPERATION_ERRORS, disconnect_bus, raise_dbus_error
 
+
 async def read_session_environment(address: str) -> dict[str, str]:
     """Read DISPLAY and XAUTHORITY without importing arbitrary session variables."""
     bus = create_addressed_bus(address)

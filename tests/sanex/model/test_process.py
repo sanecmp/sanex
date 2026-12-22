@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from sanex.model.process import ProcessIdentity
 
+
 def test_process_identity_is_strict_and_frozen(process_payload: dict[str, Any]) -> None:
     process = ProcessIdentity.model_validate(
         {

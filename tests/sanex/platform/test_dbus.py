@@ -5,7 +5,9 @@ import asyncio
 import pytest
 
 from sanex.platform.dbus import disconnect_bus
+
 from .fakes import FakeBus
+
 
 @pytest.mark.parametrize("failure", [None, EOFError("synthetic logout"), OSError("synthetic disconnect")])
 @pytest.mark.asyncio

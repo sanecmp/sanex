@@ -15,9 +15,9 @@ from ..utils.resources import close_resources
 from .dbus import (
     DBUS_OPERATION_ERRORS,
     SystemBus,
+    create_system_bus,
     property_value,
     raise_dbus_error,
-    create_system_bus,
 )
 
 _DESTINATION = "org.freedesktop.login1"

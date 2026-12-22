@@ -14,8 +14,10 @@ from sanex.model.window import AtspiWindow
 from sanex.platform.process import ProcessReader, WindowProcessResolver
 from sanex.service.process_observation import ProcessObserver
 
+
 def test_groups_only_known_client_helpers_and_keeps_games_separate(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     steam = process_create(exe="/apps/steam/steam", name="steam")
     helper = process_create(pid=110, parent_pid=100, exe="/apps/steam/steamwebhelper", name="steamwebhelper")
@@ -51,7 +53,8 @@ def test_does_not_claim_game_identity_from_sentinels_or_proton_installers(
     assert resolver.resolve((window_create(),), 1001)[0].application is None
 
 def test_stops_at_uid_boundary_and_process_cycles(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(pid=99, uid=2000, exe="/usr/bin/steam")
     process_create(parent_pid=99, exe="/usr/bin/steamwebhelper")
@@ -74,7 +77,9 @@ def test_steam_discovery_is_idle_without_the_client_and_stops_scanning_after_its
     scan.assert_not_called()
 
     process_create(exe="/synthetic/steam", name="steam", started=101)
-    game = process_create(pid=200, parent_pid=100, name="tf_linux64", environment={"SteamAppId": "440", "XDG_SESSION_ID": "3"})
+    game = process_create(
+        pid=200, parent_pid=100, name="tf_linux64", environment={"SteamAppId": "440", "XDG_SESSION_ID": "3"},
+    )
     process_create(pid=201, parent_pid=200, environment={"SteamAppId": "440", "XDG_SESSION_ID": "3"})
     process_create(pid=300, uid=2000, environment={"SteamAppId": "999"})
     process_create(pid=400, environment={"SteamAppId": "888", "XDG_SESSION_ID": "4"})

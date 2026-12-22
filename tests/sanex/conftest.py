@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from tests.sanex.resource_fakes import MemoryWriter
-
 from sanex.indicator import server as server_module
 from sanex.model.process import ProcessIdentity
 from sanex.platform.process import ProcessReader
+from tests.sanex.resource_fakes import MemoryWriter
+
 
 @pytest.fixture
 def datafix_dir() -> Path:
@@ -102,7 +102,7 @@ def unix_listener(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         return SimpleNamespace(close=close, wait_closed=wait_closed)
 
     monkeypatch.setattr(server_module.asyncio, "start_unix_server", start)
-    monkeypatch.setattr(server_module, "os", SimpleNamespace(chmod=lambda path, mode: listener.permissions.append((path, mode))))
+    monkeypatch.setattr(Path, "chmod", lambda path, mode: listener.permissions.append((path, mode)))
     return listener
 
 @pytest.fixture
@@ -123,7 +123,9 @@ def process_create(tmp_path: Path) -> Callable[..., ProcessIdentity]:
         executable = directory / "exe"
         executable.unlink(missing_ok=True)
         executable.symlink_to(exe)
-        (directory / "environ").write_bytes(b"\0".join(f"{key}={value}".encode() for key, value in (environment or {}).items()))
+        (directory / "environ").write_bytes(
+            b"\0".join(f"{key}={value}".encode() for key, value in (environment or {}).items()),
+        )
         (directory / "cmdline").write_bytes(b"\0".join(argument.encode() for argument in arguments))
 
         if flatpak_id is not None:

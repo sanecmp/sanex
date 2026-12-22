@@ -9,6 +9,7 @@ from sanex.model.indicator import (
     parse_indicator_status,
 )
 
+
 def test_parses_strict_request_and_encodes_compact_status() -> None:
     request = parse_indicator_request(b"{\"sess_ident\":\"3\"}\n")
     status = IndicatorStatus(remaining=3600, break_duration=7200)

@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Any
 
-from sanelib.protocol import Account, Mode, ApplicationIdentity, Config, decode_config
+from sanelib.protocol import Account, ApplicationIdentity, Config, Mode, decode_config
 
 from sanex.accounting.app_policy import AppPolicyEvaluator
 from sanex.accounting.process import ResolvedWindow
@@ -55,7 +55,7 @@ def test_application_identity_reaches_policy_without_replacing_raw_process_field
     rule = config_payload["applications"][0]["detections"][0]
     config_payload["schedules"][0]["intervals"][0]["apps"][0]["max_time"] = 0
     rule.update(app_id="steam:client", prc_name=None, prc_name_match=None, exe=None, exe_match=None)
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
     existing = windows[0]
     application = ApplicationIdentity(ident="steam:client", name="Steam")
     observed = ResolvedWindow(existing.state, existing.observed, existing.process, application)
@@ -71,7 +71,7 @@ def test_matching_rule_spends_one_interval(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
 
     decision = AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account, windows, (), ACTIVE_TIMESTAMP, elapsed=10
@@ -89,7 +89,7 @@ def test_time_limit_blocks_current_matching_window(
     config_payload["schedules"][0]["intervals"][0]["apps"][0][
         "max_time"
     ] = 928
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
 
     decision = AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account, windows, (), ACTIVE_TIMESTAMP, elapsed=10
@@ -106,7 +106,7 @@ def test_unavailable_match_is_preserved_while_available_window_is_enforced(
     config_payload["schedules"][0]["intervals"][0]["apps"][0][
         "max_time"
     ] = 928
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
     existing = windows[0]
     available = ResolvedWindow(
         state=existing.state.model_copy(
@@ -145,7 +145,7 @@ def test_multiple_violated_rules_close_window_only_once(
     second.update({"application": 702, "max_time": 0})
     config_payload["applications"].append(dict(config_payload["applications"][0], ident=702, name="Second"))
     app_rules.append(second)
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
 
     decision = AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account, windows, (), ACTIVE_TIMESTAMP, elapsed=10
@@ -158,7 +158,7 @@ def test_disabled_account_clears_matches_without_spending(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
     account = Account(uid=account.uid, mode=Mode.OBSERVE)
 
     decision = AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
@@ -180,7 +180,7 @@ def test_window_that_stops_matching_remains_counted_but_inactive(
             "wnd_title_match": "exact",
         }
     )
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
 
     AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account, windows, (), ACTIVE_TIMESTAMP, elapsed=10
@@ -196,7 +196,7 @@ def test_outside_schedule_clears_active_windows(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver, windows = policy_context(config_payload, runtime_payload)
 
     decision = AppPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account, windows, (), OUTSIDE_TIMESTAMP, elapsed=10

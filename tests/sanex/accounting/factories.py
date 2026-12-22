@@ -6,6 +6,7 @@ from sanelib.protocol import AppLimit, DetectionRule, decode_config
 
 from sanex.model.state import RangeOccurrence, decode_runtime_state
 
+
 def configured_detection(config_payload: dict[str, Any], **changes: object) -> DetectionRule:
     """Build a detection alternative from the shared configuration."""
     payload = decode_config(config_payload).applications[0].detections[0].model_dump()

@@ -20,6 +20,7 @@ from sanex.model.window import (
 from sanex.platform.process import ProcessWindowGroup
 from sanex.storage.activity import ActivityStore
 
+
 def existing_group(runtime_payload: dict[str, Any], extra_window: bool = False) -> ProcessWindowGroup:
     """Build a process group matching the active fixture run."""
     state = decode_runtime_state(runtime_payload)
@@ -475,7 +476,9 @@ def test_replacement_window_source_does_not_preserve_a_duplicate_window(
     run = state.prc_runs[0]
     state.wnds[0].source = previous_source
     previous = existing_group(runtime_payload)
-    window = previous.windows[0].model_copy(update={"bus": replacement_source.value, "path": "10", "source": replacement_source})
+    window = previous.windows[0].model_copy(
+        update={"bus": replacement_source.value, "path": "10", "source": replacement_source},
+    )
     group = ProcessWindowGroup(process=previous.process, windows=(window,), owners=(previous.process,))
     snapshot = AtspiWindowSnapshot(windows=(window,), unavailable_sources=(previous_source,))
 

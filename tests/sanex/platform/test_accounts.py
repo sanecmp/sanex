@@ -9,11 +9,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 from dbus_fast import Variant
+from sanelib.protocol import DiscoveredAccount
 
 from sanex.exceptions import AccountDiscoveryError
-from sanelib.protocol import DiscoveredAccount
 from sanex.platform.accounts import AccountDiscovery, AccountsServiceSource, NssSource
 from tests.sanex.platform.fakes import FakeBus, dbus_reply
+
 
 def user_properties(sample: dict[str, Any]) -> dict[str, Variant]:
     """Build AccountsService variants from a datafixture entry."""

@@ -8,6 +8,7 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.window import AtspiWindow
 from sanex.platform.process import WindowProcessResolver
 
+
 @pytest.mark.parametrize(
     ("arguments", "expected"),
     [
@@ -35,7 +36,8 @@ def test_identifies_script_without_guessing_desktop_component(
     assert group.owners == (process,)
 
 def test_does_not_merge_different_scripts_even_in_one_interpreter_tree(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe="/usr/bin/gjs-console", arguments=("gjs", "/apps/first.js"))
     child = process_create(pid=101, parent_pid=100, exe="/usr/bin/gjs-console", arguments=("gjs", "/apps/second.js"))

@@ -6,8 +6,6 @@ from unittest.mock import Mock
 
 import pytest
 
-from tests.sanex.resource_fakes import MemoryWriter
-
 from sanex.exceptions import WindowAgentError
 from sanex.model.session import LoginSession, SessionState, SessionType
 from sanex.model.window import AtspiWindow, AtspiWindowSnapshot, WindowRole
@@ -18,6 +16,8 @@ from sanex.platform.window_agent import (
     WindowAgentServer,
     write_frame,
 )
+from tests.sanex.resource_fakes import MemoryWriter
+
 
 class FakeBackend:
     def __init__(self, windows: tuple[AtspiWindow, ...]) -> None:
@@ -86,7 +86,7 @@ async def test_client_and_server_exchange_snapshot_and_close_request(
 async def test_pool_rejects_uid_mismatch_without_using_agent_channel(
     stream_pair: Callable[[], tuple[asyncio.StreamReader, MemoryWriter, asyncio.StreamReader, MemoryWriter]],
 ) -> None:
-    root_reader, root_writer, agent_reader, agent_writer = stream_pair()
+    root_reader, root_writer, _agent_reader, agent_writer = stream_pair()
     client = WindowAgentClient(1001, "3", root_reader, root_writer)
     pool = WindowAgentPool()
     pool.add(client)
@@ -105,7 +105,7 @@ async def test_server_finishes_when_peer_disconnects_before_response(
     stream_pair: Callable[[], tuple[asyncio.StreamReader, MemoryWriter, asyncio.StreamReader, MemoryWriter]],
     monkeypatch: pytest.MonkeyPatch, failure_type: type[ConnectionError], phase: str,
 ) -> None:
-    root_reader, root_writer, agent_reader, agent_writer = stream_pair()
+    _root_reader, root_writer, agent_reader, agent_writer = stream_pair()
     backend = FakeBackend((sample_window(),))
     server = WindowAgentServer("3", backend, agent_reader, agent_writer)
     failure = failure_type("peer disconnected")
@@ -127,7 +127,7 @@ async def test_server_finishes_when_peer_disconnects_before_response(
 async def test_server_finishes_when_reading_a_reset_channel(
     stream_pair: Callable[[], tuple[asyncio.StreamReader, MemoryWriter, asyncio.StreamReader, MemoryWriter]],
 ) -> None:
-    root_reader, root_writer, agent_reader, agent_writer = stream_pair()
+    _root_reader, root_writer, agent_reader, agent_writer = stream_pair()
     agent_reader.set_exception(ConnectionResetError("peer disconnected"))
     server = WindowAgentServer("3", FakeBackend(()), agent_reader, agent_writer)
 
@@ -142,7 +142,7 @@ async def test_server_does_not_hide_other_transport_failures(
     stream_pair: Callable[[], tuple[asyncio.StreamReader, MemoryWriter, asyncio.StreamReader, MemoryWriter]],
     failure: Exception,
 ) -> None:
-    root_reader, root_writer, agent_reader, agent_writer = stream_pair()
+    _root_reader, root_writer, agent_reader, agent_writer = stream_pair()
     agent_writer.failure = failure
     server = WindowAgentServer("3", FakeBackend(()), agent_reader, agent_writer)
     await write_frame(root_writer, encode_request(WindowsRequest(ident=1, op="windows", sess_ident="3")))

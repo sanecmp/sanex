@@ -6,14 +6,18 @@ from pathlib import Path
 from sanelib.protocol import Config
 
 from ..accounting.app import ApplicationIndex, AppRuleMatcher, build_application_index
-
 from ..applications import ApplicationResolver
-from ..applications.appimage import ENVIRONMENT_KEYS as APPIMAGE_ENVIRONMENT_KEYS, identify_appimage
+from ..applications.appimage import ENVIRONMENT_KEYS as APPIMAGE_ENVIRONMENT_KEYS
+from ..applications.appimage import identify_appimage
 from ..applications.common import ApplicationProvider, MetadataReader
-from ..applications.desktop import ENVIRONMENT_KEYS as DESKTOP_ENVIRONMENT_KEYS, DesktopCatalog, identify_desktop
-from ..applications.flatpak import ENVIRONMENT_KEYS as FLATPAK_ENVIRONMENT_KEYS, identify_flatpak
+from ..applications.desktop import ENVIRONMENT_KEYS as DESKTOP_ENVIRONMENT_KEYS
+from ..applications.desktop import DesktopCatalog, identify_desktop
+from ..applications.flatpak import ENVIRONMENT_KEYS as FLATPAK_ENVIRONMENT_KEYS
+from ..applications.flatpak import identify_flatpak
 from ..applications.gjs import identify_gjs
-from ..applications.steam import ENVIRONMENT_KEYS as STEAM_ENVIRONMENT_KEYS, identify_steam
+from ..applications.steam import ENVIRONMENT_KEYS as STEAM_ENVIRONMENT_KEYS
+from ..applications.steam import identify_steam
+
 
 def get_process_rules(config: Config, index: ApplicationIndex | None = None) -> dict[int, tuple[AppRuleMatcher, ...]]:
     """Search only for configured applications identifiable without a window title."""

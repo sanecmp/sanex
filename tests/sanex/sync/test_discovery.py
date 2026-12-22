@@ -11,6 +11,7 @@ from sanex.sync import discovery as discovery_module
 from sanex.sync.discovery import DISCOVERY_TIMEOUT, DiscoveryMode, SaneaDiscovery
 from tests.sanex.resource_fakes import FakeSocket
 
+
 class FakeLoop:
     def __init__(self, responses: tuple[bytes, ...]) -> None:
         self.responses = deque(responses)
@@ -62,7 +63,9 @@ async def test_discovers_first_valid_response(
 
     assert endpoint is not None
     assert endpoint.base_url == "https://127.0.0.1:8443"
-    assert loop.requests == [(mode.value.encode("ascii"), (target, 62117)) for target in ("255.255.255.255", "127.0.0.1")]
+    assert loop.requests == [
+        (mode.value.encode("ascii"), (target, 62117)) for target in ("255.255.255.255", "127.0.0.1")
+    ]
     assert udp_boundaries.deadlines == [DISCOVERY_TIMEOUT, DISCOVERY_TIMEOUT]
     assert udp_boundaries.channel.address == ("", 0)
     assert udp_boundaries.channel.closed

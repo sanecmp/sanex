@@ -9,7 +9,13 @@ from uuid import uuid4
 
 import pytest
 from sanelib.protocol import (
-    ActivityBatch, ActivityLookup, ActivityLookupResult, ActivityReceipt, ActivityResult, Actor, RecoveryNotice,
+    ActivityBatch,
+    ActivityLookup,
+    ActivityLookupResult,
+    ActivityReceipt,
+    ActivityResult,
+    Actor,
+    RecoveryNotice,
     SessionSnapshot,
 )
 
@@ -65,7 +71,9 @@ async def test_loss_cancellation_and_late_receipt(store: ActivityStore, state: R
         assert list(store.iter_pending(UID)) == [snapshot]
 
     async def confirm_old(url: str, uid: int, batch: ActivityBatch) -> ActivityReceipt:
-        assert url == URL and uid == UID and not lock.locked()
+        assert url == URL
+        assert uid == UID
+        assert not lock.locked()
         assert batch.records == (snapshot,)
         session.advance(21, 1)
         store.save(uid, state)
@@ -265,7 +273,8 @@ async def test_restored_application_follows_renewed_session_in_one_exchange(
         assert restored.sess_runs[0].run_ident not in remote
         assert restored.sess_runs[0].duration == 10
         application = (
-            next(item for item in sent if item.kind == "application") if reported else restored.prc_runs[0].build_snapshot()
+            next(item for item in sent if item.kind == "application")
+            if reported else restored.prc_runs[0].build_snapshot()
         )
         assert application.session_ident == (restored.sess_runs[0].run_ident if closed_there else session.run_ident)
         assert (application.ident not in remote) == closed_there
@@ -316,7 +325,7 @@ async def test_second_restore_after_upload_does_not_repeat_offline_usage(
             run.advance(110, 10)
             store.save(UID, restored)
             backup_database(path)
-            sender = ActivitySender(store, asyncio.Lock(), lambda uid: restored, lambda uid: True)
+            sender = ActivitySender(store, asyncio.Lock(), lambda uid, restored=restored: restored, lambda uid: True)
             await sender.send_pending(client, URL, UID)
 
             assert sum(end - start for row in remote.values() for start, end in row.segments) == expected
@@ -403,7 +412,7 @@ async def test_failed_recovery_backup_defers_upload_across_restarts(tmp_path: Pa
 
         with closing(ActivityStore.open(tmp_path, uids=(UID,))) as store:
             restored = store.load_account(UID)
-            sender = ActivitySender(store, asyncio.Lock(), lambda uid: restored, lambda uid: True)
+            sender = ActivitySender(store, asyncio.Lock(), lambda uid, restored=restored: restored, lambda uid: True)
 
             with patch("sanex.storage.activity.backup_database", side_effect=OSError("disk full")):
 

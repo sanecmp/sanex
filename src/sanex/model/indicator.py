@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 from ..exceptions import IndicatorProtocolError
 from .validation import NonEmptyString, NonNegativeInt, parse_json_model
 
+
 class IndicatorRequest(BaseModel):
     """One request binding a connection to a graphical login session."""
 

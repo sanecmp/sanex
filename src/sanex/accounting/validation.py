@@ -2,6 +2,7 @@
 
 from ..exceptions import AccountingError
 
+
 def require_nonnegative(value: int, name: str) -> None:
     """Require a nonnegative integer value, excluding booleans."""
 

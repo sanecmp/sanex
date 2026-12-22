@@ -10,6 +10,7 @@ from sanelib.protocol import Actor, ApplicationSnapshot, SessionSnapshot
 from ..exceptions import AccountingError
 from ..model.validation import NonNegativeInt
 
+
 class RunHistory[Snapshot: SessionSnapshot | ApplicationSnapshot](BaseModel, ABC):
     """Persist one stable identity and only its continuous observation spans."""
 

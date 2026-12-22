@@ -21,6 +21,7 @@ from sanex.service.development import (
 )
 from sanex.storage.config import ConfigStore
 
+
 class FakeLogind:
     def __init__(self, sessions: tuple[LoginSession, ...]) -> None:
         self._sessions = sessions

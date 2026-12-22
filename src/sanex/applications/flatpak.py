@@ -1,7 +1,7 @@
 """Flatpak application identity, including the AT-SPI D-Bus proxy."""
 
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 
 from sanelib.protocol import ApplicationIdentity
 

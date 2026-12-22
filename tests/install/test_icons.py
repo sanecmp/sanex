@@ -1,7 +1,7 @@
 """Tests for installed symbolic indicator icons."""
 
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -15,7 +15,7 @@ SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 
 @pytest.mark.parametrize("path", ICON_PATHS)
 def test_symbolic_icon_is_valid_small_monochrome_svg(path: Path) -> None:
-    root = ElementTree.parse(path).getroot()
+    root = ET.parse(path).getroot()
     colors = {
         value.lower()
         for element in root.iter()

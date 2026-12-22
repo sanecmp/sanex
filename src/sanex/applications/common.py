@@ -5,7 +5,8 @@ import os
 import re
 import stat
 from collections.abc import Callable, Iterator
-from configparser import ConfigParser, Error as ConfigError
+from configparser import ConfigParser
+from configparser import Error as ConfigError
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -98,7 +99,7 @@ class MetadataReader:
             # Verify after the optional read, independently of the snapshot PID cache.
             fields = (directory / "stat").read_text().rsplit(")", 1)[1].split()
 
-            if int(fields[19]) != process.started or os.readlink(directory / "exe") != process.exe:
+            if int(fields[19]) != process.started or str((directory / "exe").readlink()) != process.exe:
                 return None
 
         except (OSError, UnicodeError, ValueError, IndexError):

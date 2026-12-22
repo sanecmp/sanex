@@ -8,6 +8,7 @@ from ..accounting.runtime import AccountRuntime
 from ..model.state import RuntimeState
 from ..storage.activity import ActivityStore
 
+
 @dataclass(frozen=True, slots=True)
 class RuntimeRepository:
     """Load, reconcile and durably save account runtime state."""

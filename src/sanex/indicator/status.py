@@ -1,14 +1,15 @@
 """User-visible state derived from session accounting data."""
 
-from sanelib.protocol import Account
-
 from dataclasses import dataclass
+
+from sanelib.protocol import Account
 
 from ..accounting.runtime import AccountRuntime
 from ..accounting.schedule import ScheduleResolver
 from ..accounting.session import SessionQuota
 from ..model.indicator import IndicatorStatus
 from ..model.state import RangeOccurrence
+
 
 @dataclass(frozen=True, slots=True)
 class IndicatorStatusBuilder:

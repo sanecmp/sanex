@@ -9,10 +9,10 @@ import pytest
 
 from sanex import cli
 from sanex.cli import main
-from sanex.utils.logging import use_logging
-
 from sanex.exceptions import ServiceError, StorageError
 from sanex.utils import logging as log_module
+from sanex.utils.logging import use_logging
+
 
 @pytest.fixture(autouse=True)
 def isolated_logging(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

@@ -15,6 +15,7 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.state import RuntimeState, decode_runtime_state
 from sanex.model.window import AtspiWindow, WindowRole
 
+
 class FakeCloser:
     """Return or raise configured outcomes for concrete windows."""
 
@@ -198,12 +199,14 @@ async def test_windowless_limit_warns_once_and_only_closes_the_returning_target(
 
     issue, = await enforcer.enforce(unreachable, 1_790_845_000, (42,))
     assert issue.reason is EnforcementFailureReason.WINDOW_UNAVAILABLE
-    assert issue.wnd_ident is None and issue.application_ident == 701
+    assert issue.wnd_ident is None
+    assert issue.application_ident == 701
     assert state.pending == [issue]
     assert await enforcer.enforce(unreachable, 1_790_845_005, (42,)) == ()
     closer.close_window.assert_not_awaited()
     assert len(caplog.messages) == 1
-    assert "701" in caplog.messages[0] and "without a reachable window" in caplog.messages[0]
+    assert "701" in caplog.messages[0]
+    assert "without a reachable window" in caplog.messages[0]
 
     assert await enforcer.enforce(AppPolicyDecision(blocked=(target,)), 1_790_845_010) == ()
     closer.close_window.assert_awaited_once_with(1001, target.window.state.sess_ident, target.window.observed)

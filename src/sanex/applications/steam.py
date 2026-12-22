@@ -47,7 +47,10 @@ def refresh_steam_clients(
             live.append(process)
             continue
 
-        if current is not None and current.uid == uid and current.started == process.started and is_steam_client(current):
+        if (
+            current is not None and current.uid == uid and current.started == process.started
+            and is_steam_client(current)
+        ):
             live.append(current)
 
     return tuple(live)

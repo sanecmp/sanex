@@ -12,11 +12,14 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.window import AtspiWindow
 from sanex.platform.process import ProcessReader, WindowProcessResolver
 
+
 def test_keeps_only_whitelisted_environment_hints(
     process_create: Callable[..., ProcessIdentity], tmp_path: Path,
 ) -> None:
     process = process_create(environment={"APP_KEY": "123", "PASSWORD": "synthetic-secret"})
-    context = ApplicationContext(ProcessReader(tmp_path).read, MetadataReader(tmp_path), environment_keys=frozenset({"APP_KEY"}))
+    context = ApplicationContext(
+        ProcessReader(tmp_path).read, MetadataReader(tmp_path), environment_keys=frozenset({"APP_KEY"}),
+    )
 
     assert context.read_environment(process) == {"APP_KEY": "123"}
 
@@ -87,7 +90,8 @@ def test_reads_identity_and_metadata_once_per_process_not_per_window(
     assert Counter(metadata_reads) == Counter({(100, "environ"): 1, (100, "cmdline"): 1})
 
 def test_retries_metadata_next_snapshot_including_same_interpreter_exec(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe="/usr/bin/gjs-console", arguments=("gjs", "/apps/first.js"))
     first = resolver.resolve((window_create(),), 1001)[0]

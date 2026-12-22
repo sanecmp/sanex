@@ -19,6 +19,7 @@ from sanex.storage import database
 from sanex.storage.activity import ActivityStore
 from sanex.storage.backup import backup_database
 
+
 @pytest.mark.asyncio
 async def test_verified_copy_restores_quota_and_marks_boundary(tmp_path: Path, runtime_payload: dict[str, Any]) -> None:
     state = decode_runtime_state(runtime_payload)
@@ -270,7 +271,7 @@ async def test_cancellation_waits_for_the_backup_writer(tmp_path: Path) -> None:
         finally:
             release.set()
 
-        with pytest.raises(asyncio.CancelledError, match="^$"):
+        with pytest.raises(asyncio.CancelledError, match=r"^$"):
             await task
 
         assert store.database.path.with_suffix(".backup").is_file()

@@ -11,7 +11,7 @@ from sanex.model.state import SessionRun, decode_runtime_state
 
 _START = 1_790_000_000
 
-@pytest.mark.parametrize("checkpoint_every", (1, 5, 300))
+@pytest.mark.parametrize("checkpoint_every", [1, 5, 300])
 def test_continuous_fractional_steps_extend_a_single_segment(checkpoint_every: int) -> None:
     elapsed = 0
     clock = ActiveTimeClock(

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from ..model.process import ProcessIdentity
 from .common import ApplicationContext, ApplicationMatch, ApplicationProvider, MetadataReader
 
+
 @dataclass(frozen=True, slots=True)
 class ApplicationResolver:
     """Resolve applications without processes, network requests or a procfs scan."""

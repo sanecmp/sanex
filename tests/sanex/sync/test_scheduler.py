@@ -10,6 +10,7 @@ from sanex.exceptions import SyncTransportError
 from sanex.sync.protocol import parse_sync_response
 from sanex.sync.scheduler import SyncScheduler
 
+
 @pytest.mark.asyncio
 async def test_run_once_runs_one_complete_exchange() -> None:
     exchange = SimpleNamespace(run=AsyncMock(return_value=True))

@@ -123,7 +123,7 @@ async def test_stop_during_submission_saves_acknowledgement(store: CommandStore)
         client.request_update = stop_and_submit
         task = asyncio.create_task(UpdateHandler(store, lambda: "1.0", client).run(UPDATE))
 
-        with pytest.raises(asyncio.CancelledError, match="^$"):
+        with pytest.raises(asyncio.CancelledError, match=r"^$"):
             await task
 
         uma.complete()

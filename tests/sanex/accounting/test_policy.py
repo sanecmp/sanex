@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from sanelib.protocol import Account, Mode, Config, decode_config
+from sanelib.protocol import Account, Config, Mode, decode_config
 
 from sanex.accounting.policy import SessionDenial, SessionPolicyEvaluator
 from sanex.accounting.runtime import AccountRuntime
@@ -26,7 +26,7 @@ def test_disabled_account_does_not_spend_or_enforce(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
     account = Account(uid=account.uid, mode=Mode.OBSERVE)
     usage = state.occurrences[0].sessions[0]
 
@@ -46,7 +46,7 @@ def test_mandatory_break_requests_termination_only_once(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
     state.break_till = ACTIVE_TIMESTAMP + 100
 
     evaluator = SessionPolicyEvaluator(AccountRuntime(1001, state), resolver)
@@ -70,7 +70,7 @@ def test_outside_schedule_uses_latest_session_break_duration(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
 
     decision = SessionPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account,
@@ -89,7 +89,7 @@ def test_rejected_new_session_does_not_consume_session_count(
     runtime_payload: dict[str, Any],
 ) -> None:
     config_payload["schedules"][0]["intervals"][0]["max_sessions"] = 0
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
     state.sess_runs[0].sess_ident = "4"
     occurrence = state.occurrences[0]
 
@@ -111,7 +111,7 @@ def test_existing_session_spends_time_and_reaches_duration_limit(
     runtime_payload: dict[str, Any],
 ) -> None:
     config_payload["schedules"][0]["intervals"][0]["max_duration"] = 822
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
 
     decision = SessionPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account,
@@ -130,7 +130,7 @@ def test_forced_break_starts_when_session_actually_ends(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
 ) -> None:
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
     decision = SessionPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(
         account,
         sess_ident="3",
@@ -153,7 +153,7 @@ def test_unlimited_interval_preserves_spent_without_blocking(
     runtime_payload: dict[str, Any],
 ) -> None:
     config_payload["schedules"][0]["intervals"][0].update(max_duration=None, max_sessions=None, break_duration=0)
-    config, account, state, resolver = policy_context(config_payload, runtime_payload)
+    _config, account, state, resolver = policy_context(config_payload, runtime_payload)
     usage = state.occurrences[0].sessions[0]
 
     decision = SessionPolicyEvaluator(AccountRuntime(1001, state), resolver).evaluate(

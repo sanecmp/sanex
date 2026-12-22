@@ -7,11 +7,12 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 
-from sanex.service import window_agent as agent_module
 from sanex.platform.atspi import AtspiClient
 from sanex.platform.desktop_windows import DesktopWindowClient
+from sanex.service import window_agent as agent_module
 from tests.sanex.platform.fakes import FakeBus, dbus_reply
 from tests.sanex.resource_fakes import FakeSocket, FakeWriter
+
 
 @pytest_asyncio.fixture
 async def agent_boundaries(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
@@ -71,7 +72,8 @@ async def test_connect_failure_restores_euid_and_closes_resources(agent_boundari
 
     assert agent_boundaries.privileges == [1001, 0]
     assert agent_boundaries.accessibility.disconnect_count == 1
-    assert agent_boundaries.writer.closed and agent_boundaries.writer.waited
+    assert agent_boundaries.writer.closed
+    assert agent_boundaries.writer.waited
     assert agent_boundaries.dumping == [(4, 0, 0, 0, 0)]
 
 @pytest.mark.parametrize("failure", [BrokenPipeError("peer disconnected"), ConnectionResetError("peer disconnected")])
@@ -83,7 +85,8 @@ async def test_disconnected_inherited_stream_does_not_log_cleanup_failure(
 
     await agent_module.run_agent(7, 1001, "3")
 
-    assert agent_boundaries.writer.closed and agent_boundaries.writer.waited
+    assert agent_boundaries.writer.closed
+    assert agent_boundaries.writer.waited
     assert agent_boundaries.accessibility.disconnect_count == 1
     assert "Unable to wait for inherited stream" not in caplog.text
     assert "peer disconnected" not in caplog.text
@@ -111,7 +114,8 @@ async def test_restore_failure_is_reported_without_replacing_connect_failure(
     with pytest.raises(expected, match=message):
         await agent_module.run_agent(7, 1001, "3")
 
-    assert agent_boundaries.writer.closed and agent_boundaries.writer.waited
+    assert agent_boundaries.writer.closed
+    assert agent_boundaries.writer.waited
     assert "restore denied" in caplog.text
     assert agent_boundaries.privileges == [1001, 0]
 
@@ -152,4 +156,5 @@ async def test_reconnecting_inside_a_running_agent_uses_the_session_euid(
     assert agent_boundaries.privileges == [1001, 0, 1001, 0]
     assert agent_boundaries.accessibility.disconnect_wait_count == 1
     assert replacement.disconnect_wait_count == 1
-    assert agent_boundaries.writer.closed and agent_boundaries.writer.waited
+    assert agent_boundaries.writer.closed
+    assert agent_boundaries.writer.waited

@@ -7,6 +7,7 @@ import pytest
 from sanex.accounting.app import AppQuota
 from tests.sanex.accounting.factories import configured_limit, runtime_occurrence
 
+
 def test_changing_windows_preserves_the_active_launch(
     config_payload: dict[str, Any],
     runtime_payload: dict[str, Any],
@@ -106,7 +107,8 @@ def test_zero_limit_applies_before_a_window_appears_and_does_not_stop_accounting
     quota = AppQuota(occurrence, rule)
 
     background = quota.reconcile((), process_active=True)
-    assert background.exhausted and not background.allowed
+    assert background.exhausted
+    assert not background.allowed
     assert background.blocked_wnds == ()
 
     quota.spend(15)

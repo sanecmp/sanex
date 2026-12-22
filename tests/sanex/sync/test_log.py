@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sanex.sync.log import TechnicalLog
 
+
 def test_reads_complete_small_log_and_missing_log(tmp_path: Path) -> None:
     path = tmp_path / "sanex.log"
     assert TechnicalLog(path, max_size=8).tail() == b""

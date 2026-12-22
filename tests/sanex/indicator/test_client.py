@@ -7,9 +7,10 @@ from unittest.mock import AsyncMock
 import pytest
 
 from sanex.indicator import client as client_module
-from sanex.indicator.client import IndicatorStatusClient, RECONNECT_DELAYS
+from sanex.indicator.client import RECONNECT_DELAYS, IndicatorStatusClient
 from sanex.model.indicator import IndicatorStatus
 from tests.sanex.resource_fakes import FakeWriter
+
 
 def status_reader(status: IndicatorStatus) -> asyncio.StreamReader:
     reader = asyncio.StreamReader()
@@ -46,7 +47,8 @@ async def test_reports_unavailable_then_receives_status_after_retry(monkeypatch:
     assert delays == [RECONNECT_DELAYS[0]]
     assert connection.await_count == 2
     assert writer.writes == [b"{\"sess_ident\":\"3\"}\n"]
-    assert writer.closed and writer.waited
+    assert writer.closed
+    assert writer.waited
 
 @pytest.mark.asyncio
 async def test_reports_disconnect_once_and_resets_reconnect_delay(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -107,10 +109,11 @@ async def test_cancelled_client_reaps_read_task_and_closes_writer(monkeypatch: p
 
     task.cancel()
 
-    with pytest.raises(asyncio.CancelledError, match="^$"):
+    with pytest.raises(asyncio.CancelledError, match=r"^$"):
         await task
 
     assert read_cancelled.is_set()
-    assert writer.closed and writer.waited
+    assert writer.closed
+    assert writer.waited
     assert statuses == [None]
     assert asyncio.all_tasks() == previous_tasks

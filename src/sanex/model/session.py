@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .validation import NonEmptyString, NonNegativeInt
 
+
 class SessionType(StrEnum):
     """Supported local graphical session types."""
 

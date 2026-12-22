@@ -15,7 +15,15 @@ from ..exceptions import ActivityStorageError
 from . import database as storage
 from .atomic import atomic_move, atomic_write_bytes, fsync_directory
 from .checkpoint import isolate_deliveries, load_checkpoint, read_delivery, write_issue
-from .database import APPLICATION_ID, ActivityDatabase, CorruptDatabase, check_integrity, check_path, handle_sqlite_errors
+from .database import (
+    APPLICATION_ID,
+    ActivityDatabase,
+    CorruptDatabase,
+    check_integrity,
+    check_path,
+    handle_sqlite_errors,
+)
+
 
 def _read_identity(connection: sqlite3.Connection) -> str | None:
     row = connection.execute("SELECT ident FROM installation WHERE singleton=1").fetchone()

@@ -1,7 +1,6 @@
 """Linux /proc process identity and generic AT-SPI window grouping."""
 
 import logging
-import os
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,7 +44,7 @@ class ProcessReader:
         try:
             parent_pid, started = self._read_stat(directory / "stat", pid)
             prc_name = (directory / "comm").read_text().removesuffix("\n")
-            exe = os.readlink(directory / "exe")
+            exe = str((directory / "exe").readlink())
             uid = self._read_uid(directory / "status")
             cgroup = self._read_cgroup(directory / "cgroup")
 

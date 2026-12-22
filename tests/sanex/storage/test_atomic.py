@@ -8,6 +8,7 @@ import pytest
 from sanex.exceptions import StorageError
 from sanex.storage.atomic import atomic_write_bytes
 
+
 def test_atomic_write_replaces_contents_and_mode(tmp_path: Path) -> None:
     path = tmp_path / "state.json"
 

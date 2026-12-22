@@ -9,6 +9,7 @@ from sanelib.protocol import encode_sync_response
 from sanex.exceptions import SyncProtocolError
 from sanex.sync.protocol import parse_sync_response
 
+
 def test_control_response_round_trip(sync_payload: dict[str, Any]) -> None:
     response = parse_sync_response(json.dumps(sync_payload["response"]))
 

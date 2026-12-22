@@ -2,13 +2,14 @@
 
 import pytest
 
-from sanex.localization import user_gettext
 from sanex.indicator.presentation import (
     PROJECT_URL,
     IndicatorIcon,
     IndicatorPresentationBuilder,
 )
+from sanex.localization import user_gettext
 from sanex.model.indicator import IndicatorStatus
+
 
 @pytest.fixture
 def builder() -> IndicatorPresentationBuilder:

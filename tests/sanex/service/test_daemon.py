@@ -30,6 +30,7 @@ from sanex.storage.activity import ActivityStore
 from sanex.storage.config import ConfigStore
 from sanex.storage.pki import PkiPaths
 
+
 @dataclass(frozen=True, slots=True)
 class FakeWalkResult:
     timestamp: int
@@ -42,7 +43,7 @@ class FakeSupervisor:
         self.on_walk: Callable[[], None] | None = None
 
     async def walk(
-        self, existing: bool = False, *, step: AccountingStep | None = None,
+        self, *, existing: bool = False, step: AccountingStep | None = None,
     ) -> FakeWalkResult:
         timestamp = 1_790_956_800 + len(self.calls)
 
@@ -341,7 +342,8 @@ async def test_service_starts_walks_saves_and_closes_resources(
     service.indicator_server = indicator
 
     def on_ready() -> None:
-        assert logind.monitoring and indicator.started
+        assert logind.monitoring
+        assert indicator.started
         assert supervisor.calls == [(True, None)]
         service.request_stop()
 
@@ -383,7 +385,8 @@ async def test_preparing_session_keeps_one_accounted_run_until_it_disappears(
     assert first.accounts[0].error is None
     assert first.accounts[0].result is not None
     started, = first.accounts[0].result.records
-    assert isinstance(started, SessionSnapshot) and started.finished is None
+    assert isinstance(started, SessionSnapshot)
+    assert started.finished is None
     runtime = service.runtimes[1001]
     run_ident = runtime.state.sess_runs[0].run_ident
 
@@ -504,7 +507,8 @@ async def test_indicator_keeps_limits_and_tracks_configuration_changes(
 
     assert service.authorize_indicator(1001, "3")
     status = service.get_indicator_status(1001, "3", 1_790_956_800)
-    assert status is not None and status.limited
+    assert status is not None
+    assert status.limited
     assert service.get_indicator_status(1001, "unknown", 1_790_956_800) is None
     config_payload["ident"] += 1
     config_payload.update(accounts=[], schedules=[], applications=[])
@@ -568,9 +572,9 @@ async def test_resume_received_during_a_periodic_walk_is_not_lost(
 
     class ResumingSupervisor(FakeSupervisor):
         async def walk(
-            self, existing: bool = False, *, step: AccountingStep | None = None,
+            self, *, existing: bool = False, step: AccountingStep | None = None,
         ) -> FakeWalkResult:
-            result = await super().walk(existing, step=step)
+            result = await super().walk(existing=existing, step=step)
 
             if len(self.calls) == 3:
                 assert clock.sleeping
@@ -783,7 +787,8 @@ async def test_config_failure_on_second_account_keeps_all_old_settings(
     with closing(service.runtime_repository.store) as store:
         store.database.connection.execute("""
             CREATE TEMP TRIGGER fail_second BEFORE UPDATE ON account_state
-            WHEN NEW.uid=1002 AND json_extract(NEW.payload,'$.config_ident') != json_extract(OLD.payload,'$.config_ident')
+            WHEN NEW.uid=1002
+                AND json_extract(NEW.payload,'$.config_ident') != json_extract(OLD.payload,'$.config_ident')
             BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END
         """)
 
@@ -837,7 +842,9 @@ async def test_replaced_config_remains_authoritative_across_checkpoint_failure_a
                 BEGIN INSERT INTO desired VALUES (1); END
             """)
 
-        with pytest.raises((StorageError, ActivityStorageError), match="directory sync failed|Accounting database error"):
+        with pytest.raises(
+            (StorageError, ActivityStorageError), match=r"directory sync failed|Accounting database error",
+        ):
             await service.apply_config(json.dumps(config_payload))
 
         assert service.config == service.config_store.load() == updated

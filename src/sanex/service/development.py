@@ -20,6 +20,7 @@ from ..sync.log import TechnicalLog
 from ..sync.registration import RegistrationService
 from .daemon import SanexService, SanexServiceFactory
 
+
 @dataclass(frozen=True, slots=True)
 class DevelopmentPaths:
     """All sanex development state derived from one isolated root."""

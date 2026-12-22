@@ -1,5 +1,6 @@
 """Tests for systemd-logind session snapshots and termination."""
 
+import asyncio
 from typing import Any
 
 import pytest
@@ -10,7 +11,6 @@ from sanex.model.session import LoginSession, SessionState, SessionType
 from sanex.platform.logind import LogindClient
 from tests.sanex.platform.fakes import FakeBus, dbus_error, dbus_reply
 
-import asyncio
 
 def session_properties(sample: dict[str, Any]) -> dict[str, Variant]:
     """Build logind session properties from a datafixture entry."""

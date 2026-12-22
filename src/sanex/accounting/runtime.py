@@ -99,8 +99,8 @@ class AccountRuntime:
         sessions: Iterable[LoginSession],
         timestamp: int,
         elapsed: int,
-        existing: bool = False,
         *,
+        existing: bool = False,
         accounted_until: int | None = None,
     ) -> SessionReconciliation:
         """Reconcile a complete graphical-session snapshot."""
@@ -109,7 +109,7 @@ class AccountRuntime:
             sessions,
             timestamp,
             elapsed,
-            existing,
+            existing=existing,
             accounted_until=accounted_until,
         )
 

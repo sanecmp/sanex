@@ -11,6 +11,7 @@ from sanex.enforcement.session import SessionEnforcer
 from sanex.exceptions import LogindError
 from sanex.model.state import RuntimeState, decode_runtime_state
 
+
 class FakeTerminator:
     """Record exact session termination calls and optionally fail."""
 

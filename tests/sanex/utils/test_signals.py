@@ -9,6 +9,7 @@ import pytest
 
 from sanex.utils.signals import install_stop_signals, remove_signal_handlers
 
+
 @pytest.mark.parametrize("failure", [
     pytest.param(None, id="supported"),
     pytest.param(NotImplementedError(), id="unsupported"),

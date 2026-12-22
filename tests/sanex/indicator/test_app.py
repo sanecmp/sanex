@@ -3,19 +3,18 @@
 import asyncio
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from sanex.exceptions import IndicatorError
 from sanex.indicator import app
 from sanex.indicator.app import IndicatorApplication
 from sanex.indicator.presentation import IndicatorPresentation, IndicatorPresentationBuilder
 from sanex.model.indicator import IndicatorStatus
-
-from sanex.exceptions import IndicatorError
 from sanex.utils import logging as log_module
-from unittest.mock import AsyncMock
-from types import SimpleNamespace
-from unittest.mock import Mock
+
 
 class FakeClient:
     def __init__(self, status: IndicatorStatus) -> None:
@@ -223,7 +222,9 @@ async def test_about_failure_does_not_skip_desktop_cleanup() -> None:
 
 @pytest.mark.parametrize("cancel", [False, True], ids=["error", "cancel"])
 @pytest.mark.asyncio
-async def test_application_factory_closes_logind_after_connect_failure(monkeypatch: pytest.MonkeyPatch, cancel: bool) -> None:
+async def test_application_factory_closes_logind_after_connect_failure(
+    monkeypatch: pytest.MonkeyPatch, cancel: bool,
+) -> None:
 
     failure = asyncio.CancelledError("connect failed") if cancel else OSError("connect failed")
     logind = SimpleNamespace(connect=AsyncMock(side_effect=failure), close=Mock())

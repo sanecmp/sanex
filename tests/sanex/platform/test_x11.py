@@ -5,18 +5,20 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from Xlib import error
 from sanelib.protocol import ObservationSource
+from Xlib import error
 
 from sanex.exceptions import X11Error
 from sanex.platform.x11 import X11Client
+
 
 def create_display() -> SimpleNamespace:
     """Build bounded X property responses for ordinary and desktop windows."""
     atoms = {}
     windows = {}
     root = SimpleNamespace(
-        get_property=Mock(return_value=SimpleNamespace(format=32, bytes_after=0, value=[10, 11, 12, 10])), send_event=Mock(),
+        get_property=Mock(return_value=SimpleNamespace(format=32, bytes_after=0, value=[10, 11, 12, 10])),
+        send_event=Mock(),
     )
     connection = SimpleNamespace(
         intern_atom=lambda name: atoms.setdefault(name, len(atoms) + 1), screen=lambda: SimpleNamespace(root=root),
@@ -24,7 +26,8 @@ def create_display() -> SimpleNamespace:
     )
 
     def read_property(ident: int, atom: int, property_type: int, offset: int, length: int) -> SimpleNamespace | None:
-        assert offset == 0 and length <= 16_384
+        assert offset == 0
+        assert length <= 16_384
 
         if atom == atoms["_NET_WM_WINDOW_TYPE"] and ident == 11:
             return SimpleNamespace(value=[atoms["_NET_WM_WINDOW_TYPE_DESKTOP"]])
@@ -38,7 +41,9 @@ def create_display() -> SimpleNamespace:
         return None
 
     for ident in (10, 11, 12):
-        windows[ident] = SimpleNamespace(get_property=Mock(side_effect=lambda *args, ident=ident: read_property(ident, *args)))
+        windows[ident] = SimpleNamespace(
+            get_property=Mock(side_effect=lambda *args, ident=ident: read_property(ident, *args)),
+        )
 
     return SimpleNamespace(connection=connection, root=root, windows=windows, atoms=atoms)
 

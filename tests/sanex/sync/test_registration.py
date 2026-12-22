@@ -17,10 +17,9 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
-
-from sanex.exceptions import RegistrationError, StorageError
 from sanelib.protocol import DiscoveredAccount, decode_config
 
+from sanex.exceptions import RegistrationError, StorageError
 from sanex.storage.config import ConfigStore
 from sanex.storage.pki import RegistrationPkiStore
 from sanex.sync.discovery import DiscoveryMode
@@ -32,6 +31,7 @@ from sanex.sync.registration import (
     RegistrationRequest,
     RegistrationService,
 )
+
 
 def issue_certificates(csr_pem: str) -> tuple[str, str]:
     """Issue a representative P-256 client certificate for one CSR."""

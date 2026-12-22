@@ -3,10 +3,12 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..exceptions import AccountingError
 from sanelib.protocol import Interval
+
+from ..exceptions import AccountingError
 from ..model.state import RangeOccurrence, SessionUsage
 from .validation import require_nonnegative
+
 
 class SessionLimit(StrEnum):
     """Session quota whose allowance has been exhausted."""

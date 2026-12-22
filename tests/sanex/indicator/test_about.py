@@ -1,15 +1,15 @@
 """Tests for the on-demand About helper lifecycle."""
 
 import asyncio
+from unittest.mock import AsyncMock
 
 import pytest
 
+from sanex.indicator import about
 from sanex.indicator.about import AboutDialog
 from sanex.indicator.presentation import IndicatorPresentationBuilder
-
-from unittest.mock import AsyncMock
-from sanex.indicator import about
 from tests.sanex.resource_fakes import FakeProcess
+
 
 @pytest.mark.asyncio
 async def test_opens_only_one_dialog_and_reaps_process(

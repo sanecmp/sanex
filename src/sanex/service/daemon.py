@@ -47,11 +47,11 @@ from ..sync.scheduler import SyncScheduler
 from ..sync.update import UpdateHandler
 from ..utils.signals import install_stop_signals, remove_signal_handlers
 from ..version import get_installed_version
-from .runtime import RuntimeRepository
 from .applications import create_application_resolver, get_process_rules
 from .process_observation import ProcessObserver
-from .sync import ServiceSyncState
+from .runtime import RuntimeRepository
 from .supervisor import Supervisor
+from .sync import ServiceSyncState
 from .window_agents import WindowAgentManager
 
 DEFAULT_BOOT_IDENT_PATH = Path("/proc/sys/kernel/random/boot_id")
@@ -68,7 +68,7 @@ class ServiceSupervisor(Protocol):
     """Accounting supervisor operations used by the service loop."""
 
     async def walk(
-        self, existing: bool = False, *, step: AccountingStep | None = None,
+        self, *, existing: bool = False, step: AccountingStep | None = None,
     ) -> ServiceWalkResult: ...
 
 class ServiceLogind(Protocol):
@@ -342,7 +342,7 @@ class SanexService:
                 if sleep_task in done:
                     sleeping = sleep_task.result()
                     sleep_task = asyncio.create_task(self.logind.wait_for_sleep_change())
-                    await self._handle_sleep_change(sleeping)
+                    await self._handle_sleep_change(sleeping=sleeping)
 
                 else:
                     # The pending reader may consume a wakeup during this walk.
@@ -398,27 +398,27 @@ class SanexService:
         try:
             self._save_runtimes()
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
             errors.append(("save runtime state", error))
 
         if self._backup_task is not None:
             try:
                 await self._backup_task
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("finish accounting backup", error))
 
         try:
             self.runtime_repository.store.close()
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
             errors.append(("close accounting database", error))
 
         if self.sync_closer is not None:
             try:
                 await self.sync_closer.close()
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("close synchronization client", error))
 
         indicator_server = self.indicator_server
@@ -428,13 +428,13 @@ class SanexService:
                 await indicator_server.close()
                 self._indicator_started = False
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("close indicator server", error))
 
         try:
             await self.window_agents.close()
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
             errors.append(("close window agents", error))
 
         if self._monitoring:
@@ -442,7 +442,7 @@ class SanexService:
                 await self.logind.stop_sleep_monitoring()
                 self._monitoring = False
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("stop sleep monitoring", error))
 
         if self._connected:
@@ -450,7 +450,7 @@ class SanexService:
                 self.logind.close()
                 self._connected = False
 
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("close logind client", error))
 
         for operation, error in errors:
@@ -467,12 +467,12 @@ class SanexService:
 
             raise ServiceError("service shutdown failed") from error
 
-    async def _handle_sleep_change(self, sleeping: bool) -> None:
+    async def _handle_sleep_change(self, *, sleeping: bool) -> None:
 
         # Capture both clocks before waiting for a checkpoint or command.
-        await self._walk(step=self.clock.set_sleeping(sleeping))
+        await self._walk(step=self.clock.set_sleeping(sleeping=sleeping))
 
-    async def _walk(self, existing: bool = False, *, step: AccountingStep | None = None) -> None:
+    async def _walk(self, *, existing: bool = False, step: AccountingStep | None = None) -> None:
 
         async with self._state_lock:
             result = await self.supervisor.walk(existing=existing, step=step)

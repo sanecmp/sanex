@@ -45,7 +45,7 @@ async def run_agent(fd: int, uid: int, sess_ident: str) -> None:
 
     try:
         _disable_dumping()
-        channel.setblocking(False)
+        channel.setblocking(False)  # noqa: FBT003 - stdlib socket API
         reader, writer = await asyncio.open_connection(sock=channel)
         user_bus_address = f"unix:path=/run/user/{uid}/bus"
         client = DesktopWindowClient(AtspiClient(

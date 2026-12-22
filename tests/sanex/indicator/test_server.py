@@ -10,6 +10,7 @@ from sanex.indicator.server import IndicatorStatusServer
 from sanex.model.indicator import IndicatorStatus
 from tests.sanex.resource_fakes import FakeSocket, FakeWriter
 
+
 @pytest.mark.asyncio
 async def test_publishes_only_changed_status_to_peer_session(tmp_path: Path, unix_listener: SimpleNamespace) -> None:
     authorized = asyncio.Event()
@@ -51,11 +52,14 @@ async def test_publishes_only_changed_status_to_peer_session(tmp_path: Path, uni
     await asyncio.gather(task, return_exceptions=True)
 
     assert writer.closed
-    assert unix_listener.closed and unix_listener.waited
+    assert unix_listener.closed
+    assert unix_listener.waited
     assert unix_listener.permissions == [(server.path, 0o600)]
     assert asyncio.all_tasks() == previous_tasks
 
-@pytest.mark.parametrize("payload", [b"{\"sess_ident\":\"foreign\"}\n", b"{\"uid\":1002,\"sess_ident\":\"3\"}\n", b"not-json\n"])
+@pytest.mark.parametrize(
+    "payload", [b"{\"sess_ident\":\"foreign\"}\n", b"{\"uid\":1002,\"sess_ident\":\"3\"}\n", b"not-json\n"],
+)
 @pytest.mark.asyncio
 async def test_rejects_foreign_session_and_client_supplied_identity(
     tmp_path: Path, unix_listener: SimpleNamespace, payload: bytes,

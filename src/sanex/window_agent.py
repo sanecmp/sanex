@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from .service.window_agent import run_agent
 
+
 def create_parser() -> argparse.ArgumentParser:
     """Create the internal window-agent argument parser."""
     parser = argparse.ArgumentParser(prog="sanex-window-agent")

@@ -1,11 +1,10 @@
 """Read-only Unix-socket service for desktop indicators."""
 
 import asyncio
-from asyncio import wait_for as wait_for_timeout
-import os
 import socket
 import stat
 import struct
+from asyncio import wait_for as wait_for_timeout
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -78,7 +77,7 @@ class IndicatorStatusServer:
                 path=path,
                 limit=MAX_REQUEST_SIZE + 1,
             )
-            os.chmod(path, self.mode)
+            path.chmod(self.mode)
 
         except OSError as error:
             await self.close()
@@ -202,7 +201,7 @@ class IndicatorStatusServer:
 
                 while True:
                     status_task = asyncio.create_task(queue.get())
-                    done, pending_tasks = await asyncio.wait(
+                    done, _pending_tasks = await asyncio.wait(
                         (status_task, disconnect_task),
                         return_when=asyncio.FIRST_COMPLETED,
                     )
@@ -231,13 +230,8 @@ class IndicatorStatusServer:
                 await asyncio.gather(*pending, return_exceptions=True)
 
         except (
-            asyncio.IncompleteReadError,
-            asyncio.LimitOverrunError,
-            asyncio.TimeoutError,
-            ConnectionError,
-            IndicatorProtocolError,
-            OSError,
-            ValueError,
+            TimeoutError, asyncio.IncompleteReadError, asyncio.LimitOverrunError, ConnectionError,
+            IndicatorProtocolError, OSError, ValueError,
         ):
             return
 
@@ -281,7 +275,7 @@ class IndicatorStatusServer:
             socket.SO_PEERCRED,
             _PEER_CREDENTIALS.size,
         )
-        process_ident, uid, group_ident = _PEER_CREDENTIALS.unpack(credentials)
+        _process_ident, uid, _group_ident = _PEER_CREDENTIALS.unpack(credentials)
         return uid
 
     @staticmethod

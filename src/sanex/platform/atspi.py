@@ -1,7 +1,9 @@
 """Low-level AT-SPI discovery and top-level window actions."""
 
 import logging
-from asyncio import get_running_loop as current_loop, timeout as limit_time, wait_for as wait_for_timeout
+from asyncio import get_running_loop as current_loop
+from asyncio import timeout as limit_time
+from asyncio import wait_for as wait_for_timeout
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
@@ -10,16 +12,16 @@ from typing import Self, TypeVar
 
 from dbus_fast import Message
 from dbus_fast.aio import MessageBus
-from dbus_fast.auth import AuthExternal, UID_NOT_SPECIFIED
+from dbus_fast.auth import UID_NOT_SPECIFIED, AuthExternal
 
 from ..exceptions import AtspiError
-from ..utils.resources import close_async_resources
 from ..model.window import (
     AtspiWindow,
     AtspiWindowReference,
     AtspiWindowSnapshot,
     WindowRole,
 )
+from ..utils.resources import close_async_resources
 from .dbus import DBUS_OPERATION_ERRORS, SystemBus, disconnect_bus, property_value, raise_dbus_error
 
 _SESSION_DESTINATION = "org.a11y.Bus"

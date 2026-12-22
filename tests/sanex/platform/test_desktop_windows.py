@@ -12,6 +12,7 @@ from sanex.model.window import AtspiWindow, AtspiWindowSnapshot, WindowRole
 from sanex.platform.desktop_windows import DesktopWindowClient
 from sanex.platform.x11 import X11Client
 
+
 @pytest.mark.asyncio
 async def test_accessibility_stays_primary_but_ewmh_supplies_inaccessible_games() -> None:
     accessible = AtspiWindow(bus=":1.2", path="/window", pid=100, title="Synthetic Steam", role=WindowRole.FRAME)
@@ -21,8 +22,10 @@ async def test_accessibility_stays_primary_but_ewmh_supplies_inaccessible_games(
         connect=AsyncMock(), read_windows=AsyncMock(return_value=AtspiWindowSnapshot(windows=(accessible,))),
         close_window=AsyncMock(return_value=True), close=AsyncMock(),
     )
-    x11 = SimpleNamespace(connect=Mock(), read_windows=Mock(return_value=AtspiWindowSnapshot(windows=(duplicate, game))),
-                         close_window=Mock(return_value=True), close=Mock())
+    x11 = SimpleNamespace(
+        connect=Mock(), read_windows=Mock(return_value=AtspiWindowSnapshot(windows=(duplicate, game))),
+        close_window=Mock(return_value=True), close=Mock(),
+    )
     client = DesktopWindowClient(accessibility, x11)
     await client.connect({}, Path("/synthetic/home"))
 
@@ -96,7 +99,9 @@ async def test_x11_connection_warning_includes_the_safe_failure_reason(caplog: p
     await client.connect({"DISPLAY": ":1"}, Path("/synthetic/home"))
     await client.close()
 
-    assert "X11 source is unavailable (X11 connection failed (PermissionError)); using accessibility only" in caplog.text
+    assert (
+        "X11 source is unavailable (X11 connection failed (PermissionError)); using accessibility only" in caplog.text
+    )
     assert "synthetic secret" not in caplog.text
 
 @pytest.mark.asyncio

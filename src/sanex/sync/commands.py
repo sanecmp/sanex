@@ -188,7 +188,7 @@ class CommandExecutor:
             )
         )
 
-        for position, command in commands:
+        for _position, command in commands:
             handler = self.handlers.get(command.type)
 
             if handler is None:

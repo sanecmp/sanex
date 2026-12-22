@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sanecmp-sanex"
-version = "0.1.0"
+dynamic = ["version"]
 description = "System service for child computer digital wellbeing"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -17,7 +17,7 @@ dependencies = [
     "pydantic>=2.13,<3",
     "python-xlib>=0.33,<0.34",
     "regex>=2024.11.6,<2027",
-    "sanecmp-sanelib>=0.1,<0.2",
+    "sanecmp-sanelib>=0.2,<1",
     "sqlite-micromigrator>=0.2.0,<0.3",
     "upmyapp-client>=0.2,<0.3",
 ]
@@ -48,6 +48,9 @@ addopts = "--import-mode=importlib"
 
 [tool.makeapp.tests]
 workflow_github = ".github/workflows/sanex.yml"
+
+[tool.hatch.version]
+path = "src/sanex/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sanex"]

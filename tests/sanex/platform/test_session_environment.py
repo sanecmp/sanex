@@ -5,7 +5,9 @@ from dbus_fast import Variant
 
 from sanex.exceptions import WindowAgentError
 from sanex.platform import session_environment
+
 from .fakes import FakeBus, dbus_reply
+
 
 @pytest.mark.asyncio
 async def test_display_hints_are_whitelisted_and_connection_is_released(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -24,7 +26,7 @@ async def test_environment_failure_does_not_reveal_values_and_closes_bus(monkeyp
     bus = FakeBus([OSError("synthetic-secret")])
     monkeypatch.setattr(session_environment, "create_addressed_bus", lambda address: bus)
 
-    with pytest.raises(WindowAgentError, match="read display environment.*OSError") as failure:
+    with pytest.raises(WindowAgentError, match=r"read display environment.*OSError") as failure:
         await session_environment.read_session_environment("unix:path=/synthetic/bus")
 
     assert "synthetic-secret" not in f"{failure.value}"
@@ -35,7 +37,7 @@ async def test_cleanup_failure_does_not_replace_the_environment_read_error(monke
     bus = FakeBus([ValueError("synthetic invalid reply")], {"disconnect": OSError("synthetic close failure")})
     monkeypatch.setattr(session_environment, "create_addressed_bus", lambda address: bus)
 
-    with pytest.raises(WindowAgentError, match="read display environment.*ValueError"):
+    with pytest.raises(WindowAgentError, match=r"read display environment.*ValueError"):
         await session_environment.read_session_environment("unix:path=/synthetic/bus")
 
     assert bus.disconnect_count == 1

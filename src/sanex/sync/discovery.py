@@ -1,8 +1,9 @@
 """Unauthenticated local-network discovery of a sanea HTTPS endpoint."""
 
-from asyncio import get_running_loop as current_loop, wait_for as wait_for_timeout
 import json
 import socket
+from asyncio import get_running_loop as current_loop
+from asyncio import wait_for as wait_for_timeout
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -46,7 +47,7 @@ class SaneaDiscovery:
         """Return the first valid endpoint or ``None`` after the deadline."""
         udp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
-            udp_socket.setblocking(False)
+            udp_socket.setblocking(False)  # noqa: FBT003 - stdlib socket API
 
             if self.targets == ("127.0.0.1",):
                 udp_socket.bind(("127.0.0.1", 0))

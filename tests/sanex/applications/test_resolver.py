@@ -12,6 +12,7 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.window import AtspiWindow
 from sanex.platform.process import ProcessReader, WindowProcessResolver
 
+
 def test_accepts_independent_providers_and_shares_their_declared_environment_keys(
     process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,

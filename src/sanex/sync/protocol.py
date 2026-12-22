@@ -5,6 +5,7 @@ from sanelib.exceptions import ProtocolError
 
 from ..exceptions import SyncProtocolError
 
+
 def parse_sync_response(data: str | bytes | bytearray) -> shared_protocol.SyncResponse:
     """Decode a control response using sanex exceptions."""
     try:

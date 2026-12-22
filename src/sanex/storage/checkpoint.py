@@ -8,7 +8,12 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter, ValidationError
 from sanelib.protocol import (
-    ActivityRecord, ApplicationSnapshot, EnforcementFailure, RecoveryNotice, RunSnapshot, SessionSnapshot,
+    ActivityRecord,
+    ApplicationSnapshot,
+    EnforcementFailure,
+    RecoveryNotice,
+    RunSnapshot,
+    SessionSnapshot,
 )
 
 from ..exceptions import ActivityStorageError, RuntimeStateError

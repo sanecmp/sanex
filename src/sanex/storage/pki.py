@@ -207,8 +207,8 @@ class RegistrationPkiStore:
             if (
                 not stat.S_ISDIR(metadata.st_mode)
                 or metadata.st_uid not in allowed_uids
-                or writable_by_others
-                and not sticky_world_directory
+                or (writable_by_others
+                and not sticky_world_directory)
             ):
                 raise RegistrationError(
                     f"registration directory is not protected: {current}"

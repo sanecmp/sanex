@@ -13,6 +13,7 @@ from sanex.model.validation import (
     parse_json_adapter,
 )
 
+
 @pytest.mark.parametrize(
     ("decoder", "payload"),
     [

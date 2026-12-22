@@ -33,7 +33,7 @@ def atomic_write_bytes(path: Path, data: bytes, *, mode: int = DEFAULT_FILE_MODE
             stream.flush()
             os.fsync(stream.fileno())
 
-        os.replace(temporary_path, path)
+        temporary_path.replace(path)
         temporary_path = None
         try:
             fsync_directory(path.parent)
@@ -76,7 +76,7 @@ def ensure_private_directory(path: Path, *, mode: int = DEFAULT_DIRECTORY_MODE) 
 def atomic_move(source: Path, target: Path) -> None:
     """Atomically move a file and durably record both directory changes."""
     try:
-        os.replace(source, target)
+        source.replace(target)
         fsync_directory(target.parent)
 
         if source.parent != target.parent:

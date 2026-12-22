@@ -11,6 +11,7 @@ from sanelib.protocol import Config, Interval, Schedule
 from ..exceptions import AccountingError
 from .validation import require_nonnegative
 
+
 @dataclass(frozen=True, slots=True)
 class ActiveRange:
     """A configured range occurrence selected for one local moment."""
@@ -47,7 +48,9 @@ class ScheduleResolver:
         """Create a resolver from a validated configuration snapshot."""
         return cls(config=config, timezone=ZoneInfo(config.timezone))
 
-    def select_step(self, schedule: Schedule, timestamp: int, elapsed: int, accounted_until: int | None) -> ScheduleStep:
+    def select_step(
+        self, schedule: Schedule, timestamp: int, elapsed: int, accounted_until: int | None,
+    ) -> ScheduleStep:
         """Resolve the current moment separately from elapsed time before a clock correction."""
         end = timestamp if accounted_until is None else accounted_until
         key = (schedule.ident, timestamp, elapsed, end)
@@ -55,7 +58,9 @@ class ScheduleResolver:
         if self._last_key == key and self._last_step is not None:
             return self._last_step
 
-        result = ScheduleStep(self.resolve(schedule, timestamp), tuple(self.split_elapsed(schedule, end - elapsed, end)))
+        result = ScheduleStep(
+            self.resolve(schedule, timestamp), tuple(self.split_elapsed(schedule, end - elapsed, end)),
+        )
         self._last_key = key
         self._last_step = result
         return result

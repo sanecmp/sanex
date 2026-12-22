@@ -29,7 +29,8 @@ def _observe_rule(
     ("conditions", "environment", "process"),
     [
         pytest.param(
-            {"app_id": "desktop:org.example.Game"}, {**DESKTOP, "GIO_LAUNCHED_DESKTOP_FILE_PID": "100"}, {}, id="desktop",
+            {"app_id": "desktop:org.example.Game"}, {**DESKTOP, "GIO_LAUNCHED_DESKTOP_FILE_PID": "100"}, {},
+            id="desktop",
         ),
         pytest.param(
             {"app_id": "flatpak:org.example.Game"}, {"FLATPAK_ID": "org.example.Game"},
@@ -37,7 +38,8 @@ def _observe_rule(
         ),
         pytest.param({"app_id": "steam:game:440"}, {"SteamAppId": "440"}, {}, id="steam-without-client"),
         pytest.param(
-            {"app_id": "appimage:/apps/Game.AppImage"}, {"APPIMAGE": "/apps/Game.AppImage", "APPDIR": "/tmp/.mount_Game"},
+            {"app_id": "appimage:/apps/Game.AppImage"},
+            {"APPIMAGE": "/apps/Game.AppImage", "APPDIR": "/tmp/.mount_Game"},
             {"exe": "/tmp/.mount_Game/bin/game"}, id="appimage",
         ),
         pytest.param(

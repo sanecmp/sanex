@@ -1,6 +1,7 @@
 """Technical-log ownership, permissions and CLI diagnostic lifetimes."""
 
 import logging
+import os
 import stat
 from collections.abc import Iterator
 from logging.handlers import WatchedFileHandler
@@ -16,6 +17,7 @@ from sanex.utils.logging import (
     configure_logging,
     use_logging,
 )
+
 
 @pytest.fixture
 def app_logger() -> Iterator[logging.Logger]:
@@ -60,25 +62,25 @@ def test_closes_file_handler_when_permissions_fail(
 ) -> None:
     path = tmp_path / "log" / "sanex.log"
     created = []
-    chmod = log_module.os.chmod
+    chmod = os.chmod
 
     def create_handler(*args: object, **kwargs: object) -> WatchedFileHandler:
         handler = WatchedFileHandler(*args, **kwargs)
         created.append(handler)
         return handler
 
-    def set_permissions(target: Path, mode: int) -> None:
+    def set_permissions(target: Path, mode: int, *, follow_symlinks: bool = True) -> None:
 
         if target == path:
             raise PermissionError("file permissions denied")
 
-        chmod(target, mode)
+        chmod(target, mode, follow_symlinks=follow_symlinks)
 
     original_handlers = tuple(app_logger.handlers)
     monkeypatch.setattr(log_module, "WatchedFileHandler", create_handler)
-    monkeypatch.setattr(log_module.os, "chmod", set_permissions)
+    monkeypatch.setattr(os, "chmod", set_permissions)
 
-    with pytest.raises(StorageError, match="configure technical log.*file permissions denied"):
+    with pytest.raises(StorageError, match=r"configure technical log.*file permissions denied"):
         configure_logging(path)
 
     assert len(created) == 1
@@ -113,7 +115,7 @@ def test_context_closes_own_handlers_and_preserves_foreign_logging(
 
     except RuntimeError as raised:
         assert fail
-        assert raised is error
+        assert raised is error  # noqa: PT017 - parametrized conditional failure
 
     assert tuple(app_logger.handlers) == original_handlers
     assert app_logger.level == logging.WARNING
@@ -175,7 +177,8 @@ def test_context_cleans_all_handlers_and_restores_logging_when_closing_fails(
     expected_error = ValueError if primary_failure else RuntimeError
     expected_text = "command failed" if primary_failure else "handler close failed"
 
-    with pytest.raises(expected_error, match=expected_text):
+    def run() -> None:
+        nonlocal owned
 
         with use_logging(tmp_path / "log" / "sanex.log"):
             owned = [handler for handler in app_logger.handlers if handler not in original_handlers]
@@ -190,6 +193,9 @@ def test_context_cleans_all_handlers_and_restores_logging_when_closing_fails(
 
             if primary_failure:
                 raise ValueError("command failed")
+
+    with pytest.raises(expected_error, match=expected_text):
+        run()
 
     assert tuple(app_logger.handlers) == original_handlers
     assert app_logger.level == logging.WARNING

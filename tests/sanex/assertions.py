@@ -10,7 +10,7 @@ from sanex.exceptions import ModelError, SaneaException
 
 ErrorT = TypeVar("ErrorT", bound=ModelError)
 
-def assert_invalid_model(
+def assert_invalid_model[ErrorT: ModelError](
     decoder: Callable[[object], object],
     error_type: type[ErrorT],
     payload: object,

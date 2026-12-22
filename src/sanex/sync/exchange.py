@@ -1,7 +1,7 @@
 """One complete discovery-led exchange with sanea."""
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from sanelib.protocol import SyncRequest, SyncResponse
@@ -49,7 +49,7 @@ class SyncExchange:
 
     state: ExchangeState
     client: ExchangeClient
-    discovery: ExchangeDiscovery = SaneaDiscovery()
+    discovery: ExchangeDiscovery = field(default_factory=SaneaDiscovery)
 
     async def run(self) -> bool:
         """Return whether one complete attempt reached a terminal result."""

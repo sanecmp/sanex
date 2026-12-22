@@ -7,12 +7,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..exceptions import IndicatorError, IndicatorProtocolError
-from ..utils.resources import close_async_resources
 from ..model.indicator import (
     IndicatorRequest,
     IndicatorStatus,
     parse_indicator_status,
 )
+from ..utils.resources import close_async_resources
 from .server import DEFAULT_INDICATOR_SOCKET_PATH, MAX_REQUEST_SIZE
 
 RECONNECT_DELAYS = (1, 2, 5, 10, 30, 60)
@@ -78,7 +78,9 @@ class IndicatorStatusClient:
             finally:
 
                 if writer is not None:
-                    await close_async_resources(("close indicator stream", lambda: self._close_writer(writer)))
+                    await close_async_resources(
+                        ("close indicator stream", lambda writer=writer: self._close_writer(writer)),
+                    )
 
             self._notify(receive, None)
 
@@ -104,7 +106,7 @@ class IndicatorStatusClient:
 
             while True:
                 read_task = asyncio.create_task(reader.readline())
-                done, pending_tasks = await asyncio.wait(
+                done, _pending_tasks = await asyncio.wait(
                     (read_task, stop_task),
                     return_when=asyncio.FIRST_COMPLETED,
                 )
@@ -165,7 +167,7 @@ class IndicatorStatusClient:
         try:
             await wait_for_timeout(stop_requested.wait(), timeout=delay)
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return False
 
         return True

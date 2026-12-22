@@ -2,6 +2,7 @@
 
 from importlib.metadata import PackageNotFoundError, version
 
+
 def get_installed_version() -> str:
     """Return the installed sanex distribution version."""
     try:

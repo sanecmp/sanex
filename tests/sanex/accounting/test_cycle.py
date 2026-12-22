@@ -180,7 +180,8 @@ async def test_midnight_splits_a_session_without_backdating_a_new_login(
     assert [(usage.ident, usage.spent, usage.active) for usage in saturday.sessions] == [
         ("3", 3, not departed), ("4", 0, True),
     ]
-    assert not closer.calls and not terminator.calls
+    assert not closer.calls
+    assert not terminator.calls
 
 @pytest.mark.asyncio
 async def test_application_inherited_from_dbus_is_reported_and_finished(
@@ -200,7 +201,7 @@ async def test_application_inherited_from_dbus_is_reported_and_finished(
     )
     state.prc_runs.clear()
     state.wnds.clear()
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, _closer, saver = build_cycle(config, state, process)
     cycle.enforcement_enabled = False
     closed = SessionObservation(observation.session, AtspiWindowSnapshot())
 
@@ -258,17 +259,20 @@ async def test_windowless_launch_survives_window_outage_without_duplicate_usage(
 
     initial = await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP, 0))
     launch, = state.prc_runs
-    assert initial.records == () and not state.wnds
+    assert initial.records == ()
+    assert not state.wnds
     assert launch.observed_via == ObservationSource.PROCESS
 
     started = await cycle.run((visible,), step(ACTIVE_TIMESTAMP + 5, 5))
     tracked, = state.wnds
 
     missing = await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP + 10, 5))
-    assert state.wnds == [tracked] and launch.wnds == [tracked.ident]
+    assert state.wnds == [tracked]
+    assert launch.wnds == [tracked.ident]
 
     restored = await cycle.run((visible,), step(ACTIVE_TIMESTAMP + 15, 5))
-    assert state.wnds == [tracked] and state.prc_runs == [launch]
+    assert state.wnds == [tracked]
+    assert state.prc_runs == [launch]
     assert launch.duration == 15
 
     (tmp_path / f"{browser.pid}").rename(tmp_path / "exited")
@@ -280,10 +284,12 @@ async def test_windowless_launch_survives_window_outage_without_duplicate_usage(
     assert missing.records == restored.records == ()
     assert first.ident == last.ident == launch.run_ident
     assert first.session_ident == last.session_ident == state.sess_runs[0].run_ident
-    assert first.finished is None and last.finished == ACTIVE_TIMESTAMP + 20
+    assert first.finished is None
+    assert last.finished == ACTIVE_TIMESTAMP + 20
     assert last.segments == ((ACTIVE_TIMESTAMP, ACTIVE_TIMESTAMP + 20),)
     assert state.sess_runs[0].duration == initial_duration + 20
-    assert not state.wnds and not state.prc_runs
+    assert not state.wnds
+    assert not state.prc_runs
 
 @pytest.mark.asyncio
 async def test_windowless_quota_closes_only_the_matching_window_when_available(
@@ -308,7 +314,9 @@ async def test_windowless_quota_closes_only_the_matching_window_when_available(
     environment = {"XDG_SESSION_ID": session.ident}
 
     for pid in (browser.pid, browser.pid + 1):
-        process_create(pid=pid, started=browser.started, name=browser.prc_name, exe=browser.exe, environment=environment)
+        process_create(
+            pid=pid, started=browser.started, name=browser.prc_name, exe=browser.exe, environment=environment,
+        )
 
     other = process_create(pid=browser.pid + 2, name="editor", exe="/bin/editor", environment=environment)
     editor = window.model_copy(update={"pid": other.pid, "path": "/editor", "title": "Editor"})
@@ -351,7 +359,7 @@ async def test_disabled_enforcement_keeps_accounting_without_external_actions(
     config = decode_config(config_payload)
     state = decode_runtime_state(runtime_payload)
     observation, process = account_observation(state)
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, _closer, _saver = build_cycle(config, state, process)
     cycle.enforcement_enabled = False
     session_enforce = AsyncMock(return_value=True)
     app_enforce = AsyncMock(return_value=())
@@ -371,8 +379,8 @@ async def test_missing_session_finishes_session_and_process_in_one_checkpoint(
 ) -> None:
     config = decode_config(config_payload)
     state = decode_runtime_state(runtime_payload)
-    observation, process = account_observation(state)
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    _observation, process = account_observation(state)
+    cycle, _terminator, _closer, saver = build_cycle(config, state, process)
 
     result = await cycle.run((), step(ACTIVE_TIMESTAMP, 5))
 
@@ -425,7 +433,7 @@ async def test_foreign_session_is_rejected_before_state_changes(
         observation.session.model_copy(update={"uid": 1002}),
         observation.snapshot,
     )
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, _closer, saver = build_cycle(config, state, process)
 
     with pytest.raises(AccountingError, match="belongs to UID 1002"):
         await cycle.run((foreign,), step(ACTIVE_TIMESTAMP, 1))
@@ -443,7 +451,7 @@ async def test_unavailable_window_snapshot_preserves_objects_and_advances_known_
     state.occurrences[0].date = date(2026, 10, 2)
     observation, process = account_observation(state)
     unavailable = SessionObservation(observation.session, None)
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, closer, _saver = build_cycle(config, state, process)
 
     result = await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP, 5))
 
@@ -466,7 +474,7 @@ async def test_recovered_window_snapshot_continues_existing_process_run(
     observation, process = account_observation(state)
     unavailable = SessionObservation(observation.session, None)
     process_run = state.prc_runs[0]
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, closer, _saver = build_cycle(config, state, process)
 
     await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP, 5))
     result = await cycle.run((observation,), step(ACTIVE_TIMESTAMP + 5, 1))
@@ -508,7 +516,7 @@ async def test_calendar_correction_uses_previous_timeline_for_all_runs_and_monot
     assert not terminator.calls
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("outcome", ("missing", "closing", "allowed", "denied"))
+@pytest.mark.parametrize("outcome", ["missing", "closing", "allowed", "denied"])
 async def test_restart_rechecks_session_and_current_policy_after_interrupted_termination(
     tmp_path: Path, config_payload: dict[str, Any], runtime_payload: dict[str, Any], outcome: str,
 ) -> None:
@@ -526,7 +534,7 @@ async def test_restart_rechecks_session_and_current_policy_after_interrupted_ter
             interrupted, FakeWindowCloser(), store,
         )
 
-        with pytest.raises(asyncio.CancelledError, match="^$"):
+        with pytest.raises(asyncio.CancelledError, match=r"^$"):
             await cycle.run((observation,), step(ACTIVE_TIMESTAMP, 0))
 
         interrupted.terminate.assert_awaited_once_with("3")
@@ -577,7 +585,7 @@ async def test_interrupted_window_close_queues_one_failure_after_reopening_check
             FakeTerminator(), closer, store,
         )
 
-        with pytest.raises(asyncio.CancelledError, match="^$"):
+        with pytest.raises(asyncio.CancelledError, match=r"^$"):
             await cycle.run((observation,), step(ACTIVE_TIMESTAMP, 0))
 
         closer.close_window.assert_awaited_once()
@@ -613,7 +621,7 @@ async def test_imported_runs_need_confirmation_even_without_a_duration_threshold
         run.segments.clear()
         run.reported = False
 
-    cycle, terminator, closer, saver = build_cycle(config, state, process)
+    cycle, _terminator, _closer, _saver = build_cycle(config, state, process)
     unavailable = SessionObservation(observation.session, None)
     first = await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP, 1), existing=True)
     still_unavailable = await cycle.run((unavailable,), step(ACTIVE_TIMESTAMP + 10, 10))
@@ -636,7 +644,7 @@ async def test_unreadable_process_does_not_prevent_session_termination(
     state = decode_runtime_state(runtime_payload)
     state.occurrences[0].date = date(2026, 10, 2)
     observation, process = account_observation(state)
-    cycle, terminator, closer, saver = build_cycle(decode_config(config_payload), state, process)
+    cycle, terminator, closer, _saver = build_cycle(decode_config(config_payload), state, process)
 
     def fail_read(pid: int) -> None:
         raise ProcessError(pid, PermissionError("unreadable"))
@@ -665,7 +673,7 @@ async def test_departing_session_spends_last_step_before_break_check(
     usage = state.occurrences[0].sessions[0]
     usage.spent = 5760
     observation, process = account_observation(state)
-    cycle, terminator, closer, saver = build_cycle(decode_config(config_payload), state, process)
+    cycle, _terminator, _closer, _saver = build_cycle(decode_config(config_payload), state, process)
 
     await cycle.run((observation,), step(ACTIVE_TIMESTAMP, 0))
     await cycle.run((), step(ACTIVE_TIMESTAMP + 5, 5))
@@ -679,8 +687,8 @@ async def test_idle_walks_preserve_last_observation(
     config_payload: dict[str, Any], runtime_payload: dict[str, Any],
 ) -> None:
     state = decode_runtime_state(runtime_payload)
-    observation, process = account_observation(state)
-    cycle, terminator, closer, saver = build_cycle(decode_config(config_payload), state, process)
+    _observation, process = account_observation(state)
+    cycle, _terminator, _closer, _saver = build_cycle(decode_config(config_payload), state, process)
 
     await cycle.run((), step(ACTIVE_TIMESTAMP, 1))
     previous = state.model_copy(deep=True)
@@ -721,7 +729,7 @@ async def test_unreadable_owner_preserves_its_run_without_exempting_other_window
     editor = browser.model_copy(update={"pid": browser.pid + 1, "prc_name": "editor", "exe": "/bin/editor"})
     other = window.model_copy(update={"pid": editor.pid, "bus": ":1.189"})
     both = SessionObservation(observation.session, AtspiWindowSnapshot(windows=(other, window)))
-    cycle, terminator, closer, saver = build_cycle(decode_config(config_payload), state, browser)
+    cycle, _terminator, closer, _saver = build_cycle(decode_config(config_payload), state, browser)
     readable = True
 
     def read(pid: int) -> ProcessIdentity | None:

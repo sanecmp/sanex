@@ -8,6 +8,7 @@ from sanelib.protocol import MAX_LOG_TAIL_SIZE
 from ..exceptions import StorageError
 from ..utils.logging import DEFAULT_LOG_PATH
 
+
 @dataclass(frozen=True, slots=True)
 class TechnicalLog:
     """Read an exact bounded tail without returning a partial first line."""

@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from sanex.model.session import LoginSession, SessionState, SessionType
 
+
 @pytest.mark.parametrize(
     ("state", "ready"),
     [

@@ -26,13 +26,13 @@ class ClockSource:
             boottime=lambda: self.elapsed + self.suspended,
         )
 
-@pytest.mark.parametrize("phase", (0, 400_000_000, 999_999_999))
+@pytest.mark.parametrize("phase", [0, 400_000_000, 999_999_999])
 def test_fractional_walks_have_contiguous_boundaries(phase: int) -> None:
     source = ClockSource(correction=phase)
     clock = source.build_clock()
     boundary = _START
 
-    for idx in range(38_140):
+    for _idx in range(38_140):
         source.elapsed += 1_050_000_000
         step = clock.sample()
 
@@ -47,11 +47,11 @@ def test_sleep_time_is_excluded_without_losing_active_remainder() -> None:
     clock = source.build_clock()
     source.elapsed = 2_250_000_000
 
-    assert clock.set_sleeping(True) == AccountingStep(_START + 2, _START, _START + 2, True)
+    assert clock.set_sleeping(sleeping=True) == AccountingStep(_START + 2, _START, _START + 2, True)
     assert clock.sleeping
     source.suspended = 100 * _SECOND
     assert clock.sample().elapsed == 0
-    assert clock.set_sleeping(False).elapsed == 0
+    assert clock.set_sleeping(sleeping=False).elapsed == 0
     assert not clock.sleeping
 
     source.elapsed = 3 * _SECOND
@@ -68,9 +68,9 @@ def test_sleep_does_not_consume_windowless_time_or_another_launch(
     quota.reconcile((), process_active=True)
 
     source.elapsed = 2 * _SECOND
-    quota.spend(clock.set_sleeping(True).elapsed)
+    quota.spend(clock.set_sleeping(sleeping=True).elapsed)
     source.suspended = 600 * _SECOND
-    quota.spend(clock.set_sleeping(False).elapsed)
+    quota.spend(clock.set_sleeping(sleeping=False).elapsed)
     resumed = quota.reconcile((), process_active=True)
     assert resumed.allowed
     assert resumed.usage is not None
@@ -81,7 +81,7 @@ def test_sleep_does_not_consume_windowless_time_or_another_launch(
     assert quota.spend(clock.sample().elapsed).exhausted
     assert resumed.usage.spent == 5
 
-@pytest.mark.parametrize("shift", (3_600, -3_600, 86_400))
+@pytest.mark.parametrize("shift", [3_600, -3_600, 86_400])
 def test_calendar_jump_counts_elapsed_once_and_reanchors_the_next_step(shift: int) -> None:
     source = ClockSource()
     clock = source.build_clock()

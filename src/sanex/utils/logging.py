@@ -1,7 +1,6 @@
 """Consistent private technical-log configuration."""
 
 import logging
-import os
 import sys
 import time
 from collections.abc import Iterator
@@ -26,9 +25,9 @@ def configure_logging(path: Path = DEFAULT_LOG_PATH) -> WatchedFileHandler:
 
     try:
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        os.chmod(path.parent, 0o700)
+        path.parent.chmod(0o700)
         handler = WatchedFileHandler(path, encoding="utf-8")
-        os.chmod(path, 0o600)
+        path.chmod(0o600)
         handler.set_name(TECHNICAL_HANDLER_NAME)
         formatter = logging.Formatter(
             TECHNICAL_LOG_FORMAT,
@@ -115,9 +114,6 @@ def use_logging(path: Path | None = DEFAULT_LOG_PATH) -> Iterator[None]:
         yield
 
     finally:
-        operations = []
-
-        for handler in reversed(owned):
-            operations.append(("close CLI log handler", partial(close_handler, handler)))
+        operations = [("close CLI log handler", partial(close_handler, handler)) for handler in reversed(owned)]
 
         close_resources(*operations, ("restore application logging", restore_logging))

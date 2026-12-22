@@ -16,9 +16,18 @@ from sanelib.protocol import ActivityRecord, ApplicationSnapshot, RecoveryNotice
 from ..exceptions import ActivityStorageError, StorageError
 from ..model.state import ProcessRun, RuntimeState
 from .backup import backup_database, recover_database
-from .checkpoint import isolate_deliveries, load_checkpoint, read_delivery, read_record, write_checkpoint, write_issue, write_run
+from .checkpoint import (
+    isolate_deliveries,
+    load_checkpoint,
+    read_delivery,
+    read_record,
+    write_checkpoint,
+    write_issue,
+    write_run,
+)
 from .database import ActivityDatabase, CorruptDatabase, handle_sqlite_errors, prepare_directory
 from .paths import DEFAULT_ACCOUNTS_STATE_ROOT
+
 
 @dataclass(slots=True)
 class ActivityStore:

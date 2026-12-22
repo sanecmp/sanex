@@ -10,10 +10,13 @@ from sanex.model.window import AtspiWindow, WindowRole
 from sanex.platform.process import ProcessReader, WindowProcessResolver
 from sanex.service.applications import create_application_resolver
 
+
 @pytest.fixture
 def window_create() -> Callable[..., AtspiWindow]:
     def create(pid: int = 100, number: int = 1) -> AtspiWindow:
-        return AtspiWindow(bus=f":1.{pid}", path=f"/window/{number}", pid=pid, title="Synthetic window", role=WindowRole.FRAME)
+        return AtspiWindow(
+            bus=f":1.{pid}", path=f"/window/{number}", pid=pid, title="Synthetic window", role=WindowRole.FRAME,
+        )
 
     return create
 

@@ -6,8 +6,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sanelib.protocol import (
-    ActivityRecord, Actor, ApplicationIdentity, ApplicationSnapshot, EnforcementFailureReason,
-    ObservationSource, SessionSnapshot,
+    ActivityRecord,
+    Actor,
+    ApplicationIdentity,
+    ApplicationSnapshot,
+    EnforcementFailureReason,
+    ObservationSource,
+    SessionSnapshot,
 )
 
 from ..accounting.history import RunHistory

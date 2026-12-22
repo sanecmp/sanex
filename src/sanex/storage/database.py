@@ -187,7 +187,7 @@ class ActivityDatabase:
 
             if not empty:
                 # The checkpoint reader depends on this module and can only parse the final schema.
-                from .checkpoint import load_checkpoint
+                from .checkpoint import load_checkpoint  # noqa: PLC0415
 
                 for (uid,) in connection.execute("SELECT uid FROM account_state"):
                     try:

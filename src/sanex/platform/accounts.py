@@ -1,6 +1,7 @@
 """Local user account discovery through AccountsService with NSS fallback."""
 
 import asyncio
+import itertools
 import logging
 import pwd
 from collections.abc import Callable, Iterable, Sequence
@@ -9,15 +10,15 @@ from pathlib import Path
 from typing import Protocol
 
 from dbus_fast import Message
+from sanelib.protocol import DiscoveredAccount
 
 from ..exceptions import AccountDiscoveryError
-from sanelib.protocol import DiscoveredAccount
 from .dbus import (
     DBUS_OPERATION_ERRORS,
     SystemBus,
+    create_system_bus,
     property_value,
     raise_dbus_error,
-    create_system_bus,
 )
 
 _ACCOUNTS_DESTINATION = "org.freedesktop.Accounts"
@@ -223,7 +224,7 @@ class AccountDiscovery:
 def _normalize(accounts: Iterable[DiscoveredAccount]) -> tuple[DiscoveredAccount, ...]:
     ordered = tuple(sorted(accounts, key=lambda account: account.uid))
 
-    for previous, current in zip(ordered, ordered[1:], strict=False):
+    for previous, current in itertools.pairwise(ordered):
 
         if previous.uid == current.uid:
             raise ValueError(f"duplicate account UID {current.uid}")

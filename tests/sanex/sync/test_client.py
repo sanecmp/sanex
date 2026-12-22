@@ -9,7 +9,12 @@ from uuid import uuid4
 import httpx
 import pytest
 from sanelib.protocol import (
-    MAX_ACTIVITY_PACKET_SIZE, ActivityBatch, ActivityLookup, RecoveryNotice, SyncRequest, parse_sync_request,
+    MAX_ACTIVITY_PACKET_SIZE,
+    ActivityBatch,
+    ActivityLookup,
+    RecoveryNotice,
+    SyncRequest,
+    parse_sync_request,
 )
 
 from sanex.exceptions import (

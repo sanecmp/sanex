@@ -8,6 +8,7 @@ from sanelib.protocol import MatchType
 from sanex.accounting.app import AppRuleMatcher
 from tests.sanex.accounting.factories import configured_detection
 
+
 def test_application_id_is_an_exact_condition_combined_with_raw_conditions(config_payload: dict[str, Any]) -> None:
     matcher = AppRuleMatcher(configured_detection(config_payload, app_id="steam:client"))
 

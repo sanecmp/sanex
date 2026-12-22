@@ -8,6 +8,7 @@ from ..exceptions import WindowAgentError
 from .validation import NonEmptyString, NonNegativeInt
 from .window import AtspiWindow, AtspiWindowSnapshot
 
+
 class _Message(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 

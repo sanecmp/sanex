@@ -1,11 +1,12 @@
 """Tests for the internal window-agent command line."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 
+from sanex import window_agent
 from sanex.window_agent import create_parser
 
-from unittest.mock import AsyncMock
-from sanex import window_agent
 
 def test_parser_accepts_inherited_channel_identity() -> None:
     arguments = create_parser().parse_args(

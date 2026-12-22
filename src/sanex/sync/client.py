@@ -4,6 +4,7 @@ import ssl
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import TracebackType
+from typing import Self
 
 import httpx
 from sanelib.exceptions import ProtocolError
@@ -72,7 +73,7 @@ class SyncHttpClient:
             transport=self.transport,
         )
 
-    async def __aenter__(self) -> "SyncHttpClient":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(

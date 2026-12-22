@@ -33,7 +33,9 @@ class DesktopWindowClient:
             self._accessibility_ready = True
 
         except AtspiError as error:
-            logger.warning("Accessibility source is unavailable (%s); trying X11 observation", type(error.cause).__name__)
+            logger.warning(
+                "Accessibility source is unavailable (%s); trying X11 observation", type(error.cause).__name__,
+            )
 
         try:
             self.x11.connect(os.environ if environment is None else environment, Path.home() if home is None else home)
@@ -80,7 +82,10 @@ class DesktopWindowClient:
 
         accessible_pids = {window.pid for window in accessible.windows}
         return AtspiWindowSnapshot(
-            windows=(*accessible.windows, *(window for window in supplemental.windows if window.pid not in accessible_pids)),
+            windows=(
+                *accessible.windows,
+                *(window for window in supplemental.windows if window.pid not in accessible_pids),
+            ),
             unavailable_buses=(*accessible.unavailable_buses, *supplemental.unavailable_buses),
             unavailable_windows=(*accessible.unavailable_windows, *supplemental.unavailable_windows),
             unavailable_sources=(

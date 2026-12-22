@@ -10,11 +10,14 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.window import AtspiWindow
 from sanex.platform.process import WindowProcessResolver
 
+
 def test_uses_desktop_id_instead_of_interpreter_name(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe="/usr/bin/gjs-console", environment={
-        "GIO_LAUNCHED_DESKTOP_FILE": "/arbitrary/location/org.example.Maps.desktop", "GIO_LAUNCHED_DESKTOP_FILE_PID": "100",
+        "GIO_LAUNCHED_DESKTOP_FILE": "/arbitrary/location/org.example.Maps.desktop",
+        "GIO_LAUNCHED_DESKTOP_FILE_PID": "100",
     })
 
     group = resolver.resolve((window_create(),), 1001)[0]
@@ -23,9 +26,12 @@ def test_uses_desktop_id_instead_of_interpreter_name(
     assert group.process.exe == "/usr/bin/gjs-console"
 
 def test_ignores_inherited_gio_launcher_identity(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
-    process_create(environment={"GIO_LAUNCHED_DESKTOP_FILE": "/apps/Other.desktop", "GIO_LAUNCHED_DESKTOP_FILE_PID": "99"})
+    process_create(
+        environment={"GIO_LAUNCHED_DESKTOP_FILE": "/apps/Other.desktop", "GIO_LAUNCHED_DESKTOP_FILE_PID": "99"},
+    )
 
     assert resolver.resolve((window_create(),), 1001)[0].application is None
 

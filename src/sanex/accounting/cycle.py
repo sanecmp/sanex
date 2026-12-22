@@ -97,6 +97,7 @@ class AccountCycle:
         self,
         observations: tuple[SessionObservation, ...],
         step: AccountingStep,
+        *,
         existing: bool = False,
     ) -> AccountCycleResult:
         """Process one complete, internally consistent account snapshot."""
@@ -133,7 +134,7 @@ class AccountCycle:
             sessions,
             timestamp,
             elapsed,
-            existing,
+            existing=existing,
             accounted_until=step.ended,
         )
         started = {run.sess_ident for run in session_result.started}
@@ -154,7 +155,7 @@ class AccountCycle:
         saved = False
         try:
             applications, app_decision, unavailable = self._observe_applications(
-                observations_by_ident, step, elapsed, existing,
+                observations_by_ident, step, elapsed, existing=existing,
             )
             records.extend(applications)
 
@@ -198,6 +199,7 @@ class AccountCycle:
         observations_by_ident: dict[str, SessionObservation],
         step: AccountingStep,
         elapsed: int,
+        *,
         existing: bool,
     ) -> tuple[tuple[ApplicationSnapshot, ...], AppPolicyDecision, tuple[int, ...]]:
         timestamp = step.timestamp

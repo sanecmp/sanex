@@ -7,6 +7,7 @@ from sanelib.protocol import ApplicationIdentity
 from ..model.process import ProcessIdentity
 from .common import ApplicationContext, ApplicationMatch
 
+
 def identify_gjs(process: ProcessIdentity, context: ApplicationContext) -> ApplicationMatch | None:
     """Identify the script, never a global interpreter alias."""
 

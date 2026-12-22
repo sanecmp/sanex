@@ -16,6 +16,7 @@ from sanex.model.state import decode_runtime_state
 from sanex.service.runtime import RuntimeRepository
 from sanex.storage.activity import ActivityStore
 
+
 @pytest.fixture
 def store(tmp_path: Path) -> Iterator[ActivityStore]:
     """Close the accounting database even after a failed assertion."""

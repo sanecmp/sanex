@@ -7,11 +7,12 @@ from sanelib.protocol import Account, AppLimit
 from ..exceptions import AccountingError
 from ..model.state import RangeOccurrence
 from ..platform.process import ProcessWindowGroup
-from .app import AppQuota, AppRuleMatcher, ApplicationIndex, build_application_index
+from .app import ApplicationIndex, AppQuota, AppRuleMatcher, build_application_index
 from .process import ResolvedWindow
 from .runtime import AccountRuntime
 from .schedule import ActiveRange, ScheduleResolver, ScheduleSpan
 from .validation import require_nonnegative
+
 
 @dataclass(frozen=True, slots=True)
 class BlockedWindow:

@@ -1,13 +1,14 @@
 """Tests for AT-SPI window discovery and close actions."""
 
-from typing import Any
+import asyncio
 from collections.abc import Awaitable
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
 from dbus_fast import Message, Variant
-from dbus_fast.auth import AuthExternal, UID_NOT_SPECIFIED
+from dbus_fast.auth import UID_NOT_SPECIFIED, AuthExternal
 
 from sanex.exceptions import AtspiError
 from sanex.model.window import AtspiWindow, AtspiWindowReference, WindowRole
@@ -15,7 +16,6 @@ from sanex.platform import atspi as atspi_module
 from sanex.platform.atspi import AtspiClient
 from tests.sanex.platform.fakes import FakeBus, dbus_error, dbus_reply
 
-import asyncio
 
 def window_properties(sample: dict[str, Any]) -> dict[str, Variant]:
     """Build accessible property variants for one fixture window."""
@@ -258,7 +258,9 @@ async def test_close_window_raises_when_action_rejects_request(
     with pytest.raises(AtspiError, match="rejected the close request"):
         await client.close_window(window)
 
-@pytest.mark.parametrize("step", ["discovery_connect", "GetAddress", "factory", "atspi_connect", "discovery_disconnect"])
+@pytest.mark.parametrize(
+    "step", ["discovery_connect", "GetAddress", "factory", "atspi_connect", "discovery_disconnect"],
+)
 @pytest.mark.parametrize("cancel", [False, True], ids=["error", "cancel"])
 @pytest.mark.asyncio
 async def test_partial_connect_releases_both_buses(step: str, cancel: bool) -> None:

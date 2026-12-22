@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+
 class SaneaException(Exception):
     """Base class for all application-defined exceptions."""
 

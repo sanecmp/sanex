@@ -3,9 +3,10 @@
 import asyncio
 from collections import deque
 from collections.abc import Awaitable
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -15,11 +16,9 @@ from sanex.model.window import AtspiWindow, AtspiWindowSnapshot, WindowRole
 from sanex.platform.window_agent import WindowAgentServer
 from sanex.service import window_agents as agent_module
 from sanex.service.window_agents import WindowAgentManager
-from tests.sanex.resource_fakes import FakeSocket, MemoryWriter
-
-from unittest.mock import AsyncMock
 from tests.sanex.resource_fakes import FakeProcess as ResourceProcess
-from tests.sanex.resource_fakes import FakeWriter
+from tests.sanex.resource_fakes import FakeSocket, FakeWriter, MemoryWriter
+
 
 class FakeBackend:
     def __init__(
@@ -65,7 +64,7 @@ class FakeProcess:
         except asyncio.CancelledError:
             return -15
 
-        except Exception:
+        except Exception:  # noqa: BLE001 - any task failure maps to exit code 1
             return 1
 
         return 0
@@ -265,7 +264,7 @@ async def test_request_timeout_stops_unresponsive_agent(
 
     monkeypatch.setattr(agent_module, "wait_for_timeout", wait_for_timeout)
 
-    with pytest.raises(WindowAgentError, match="windows.*session 2: request timed out after 5 seconds") as failure:
+    with pytest.raises(WindowAgentError, match=r"windows.*session 2: request timed out after 5 seconds") as failure:
         await agents.read_windows(session)
 
     assert isinstance(failure.value.__cause__, TimeoutError)
@@ -304,7 +303,9 @@ async def test_cancelled_start_closes_sockets_and_releases_process(
         AsyncMock(side_effect=asyncio.CancelledError("launch cancelled"))
         if phase == "launch" else AsyncMock(return_value=process)
     )
-    monkeypatch.setattr(agent_module, "socket", SimpleNamespace(socketpair=lambda *args: sockets, AF_UNIX=1, SOCK_STREAM=1))
+    monkeypatch.setattr(
+        agent_module, "socket", SimpleNamespace(socketpair=lambda *args: sockets, AF_UNIX=1, SOCK_STREAM=1),
+    )
     open_connection = (
         AsyncMock(return_value=(asyncio.StreamReader(), FakeWriter(sockets[0])))
         if phase == "ready" else AsyncMock(side_effect=asyncio.CancelledError("open cancelled"))
@@ -332,8 +333,12 @@ async def test_failed_final_assembly_removes_partial_pool_client(
     writer = FakeWriter(sockets[0])
     process = ResourceProcess()
     process.stderr = asyncio.StreamReader()
-    monkeypatch.setattr(agent_module, "socket", SimpleNamespace(socketpair=lambda *args: sockets, AF_UNIX=1, SOCK_STREAM=1))
-    monkeypatch.setattr(agent_module.asyncio, "open_connection", AsyncMock(return_value=(asyncio.StreamReader(), writer)))
+    monkeypatch.setattr(
+        agent_module, "socket", SimpleNamespace(socketpair=lambda *args: sockets, AF_UNIX=1, SOCK_STREAM=1),
+    )
+    monkeypatch.setattr(
+        agent_module.asyncio, "open_connection", AsyncMock(return_value=(asyncio.StreamReader(), writer)),
+    )
 
     def fail_task(coroutine: object) -> None:
         coroutine.close()
@@ -346,7 +351,8 @@ async def test_failed_final_assembly_removes_partial_pool_client(
         await agents.reconcile((login_session(session_payload[0]),))
 
     assert agents.pool.clients == {}
-    assert writer.closed and writer.waited
+    assert writer.closed
+    assert writer.waited
     assert process.wait_count == 1
     await agents.close()
 

@@ -73,8 +73,8 @@ class Supervisor:
 
     async def walk(
         self,
-        existing: bool = False,
         *,
+        existing: bool = False,
         step: AccountingStep | None = None,
     ) -> SupervisorResult:
         """Advance all account cycles from one complete logind snapshot."""
@@ -108,7 +108,7 @@ class Supervisor:
                 result = await cycle.run(
                     tuple(by_uid[uid]),
                     step,
-                    existing,
+                    existing=existing,
                 )
 
             except Exception as error:

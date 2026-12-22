@@ -5,6 +5,7 @@ import logging
 import signal
 from collections.abc import Callable
 
+
 def install_stop_signals(
     loop: asyncio.AbstractEventLoop,
     request_stop: Callable[[], None],

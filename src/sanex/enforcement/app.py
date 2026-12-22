@@ -62,7 +62,9 @@ class AppEnforcer:
                 if usage.windowless_reported:
                     continue
 
-                logger.warning("Application limit %d reached for UID %d without a reachable window", ident, self.runtime.uid)
+                logger.warning(
+                    "Application limit %d reached for UID %d without a reachable window", ident, self.runtime.uid,
+                )
                 issue = EnforcementFailure(
                     ident=uuid4(), timestamp=timestamp, application_ident=ident, wnd_ident=None,
                     reason=EnforcementFailureReason.WINDOW_UNAVAILABLE,

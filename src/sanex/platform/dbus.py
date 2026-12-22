@@ -58,7 +58,7 @@ async def disconnect_bus(bus: SystemBus, *, wait: bool = True) -> None:
         ("disconnect D-Bus", bus.disconnect), ("wait for D-Bus disconnect", finish_disconnect),
     )
 
-def property_value(
+def property_value[PropertyT](
     properties: dict[object, object],
     name: str,
     expected_type: type[PropertyT],
@@ -71,7 +71,7 @@ def property_value(
 
     value = variant.value
 
-    if not isinstance(value, expected_type) or expected_type is int and isinstance(value, bool):
+    if not isinstance(value, expected_type) or (expected_type is int and isinstance(value, bool)):
         raise ValueError(f"property {name} has an invalid type")
 
     return value

@@ -5,8 +5,8 @@ import html
 import logging
 from dataclasses import dataclass, field
 
-from .presentation import AboutPresentation, IndicatorIcon
 from ..utils.resources import close_async_resources
+from .presentation import AboutPresentation, IndicatorIcon
 
 logger = logging.getLogger(__name__)
 

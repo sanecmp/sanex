@@ -11,6 +11,7 @@ from sanex.exceptions import ConfigError
 from sanex.model.config import parse_config
 from tests.sanex.assertions import assert_invalid_model
 
+
 def assert_invalid(value: object, message: str, path: str) -> None:
     """Validate fixture data through the production JSON parser."""
     assert_invalid_model(parse_config, ConfigError, json.dumps(value), message, path)

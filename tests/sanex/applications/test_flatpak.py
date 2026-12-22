@@ -9,6 +9,7 @@ from sanex.model.process import ProcessIdentity
 from sanex.model.window import AtspiWindow
 from sanex.platform.process import WindowProcessResolver
 
+
 @pytest.mark.parametrize("is_proxy", [True, False])
 def test_identifies_flatpak_application_without_changing_observed_pid(
     process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
@@ -40,7 +41,8 @@ def test_invalid_descriptor_keeps_raw_proxy_identity(
     assert group.process == process
 
 def test_same_flatpak_id_does_not_merge_separate_launches(
-    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow], resolver: WindowProcessResolver,
+    process_create: Callable[..., ProcessIdentity], window_create: Callable[..., AtspiWindow],
+    resolver: WindowProcessResolver,
 ) -> None:
     process_create(exe="/usr/bin/xdg-dbus-proxy", flatpak_id="org.example.Editor")
     process_create(pid=200, exe="/usr/bin/xdg-dbus-proxy", flatpak_id="org.example.Editor")

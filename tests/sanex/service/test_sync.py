@@ -9,7 +9,6 @@ from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
-
 from sanelib.protocol import ActivityReceipt, ActivityResult, Command, DiscoveredAccount, SyncRequest, decode_config
 
 from sanex.exceptions import ActivityStorageError
@@ -20,6 +19,7 @@ from sanex.sync.commands import CommandStore
 from sanex.sync.exchange import SyncSnapshot
 from sanex.sync.log import TechnicalLog
 from sanex.sync.protocol import parse_sync_response
+
 
 @pytest.mark.asyncio
 async def test_prepares_and_accepts_complete_sync_state(

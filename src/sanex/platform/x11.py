@@ -7,9 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from sanelib.protocol import ObservationSource
 from Xlib import X, Xatom, display, error
 from Xlib.protocol.event import ClientMessage
-from sanelib.protocol import ObservationSource
 
 from ..exceptions import X11Error
 from ..model.window import AtspiWindow, AtspiWindowReference, AtspiWindowSnapshot, WindowRole
@@ -146,7 +146,9 @@ class X11Client:
             request = ClientMessage(
                 window=ident, client_type=self._atoms["_NET_CLOSE_WINDOW"], data=(32, [X.CurrentTime, 2, 0, 0, 0]),
             )
-            self._display.screen().root.send_event(request, event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+            self._display.screen().root.send_event(
+                request, event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
+            )
             self._display.flush()
             return True
 

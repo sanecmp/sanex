@@ -11,6 +11,7 @@ from sanex.exceptions import ServiceError
 from sanex.sync.commands import CommandExecutor, CommandStore
 from sanex.sync.protocol import parse_sync_response
 
+
 def test_persists_commands_results_acknowledgements_and_cancellation(
     tmp_path: Path,
     sync_payload: dict[str, Any],

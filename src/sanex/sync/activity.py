@@ -49,7 +49,7 @@ def _merge_restored(
     if isinstance(local, ApplicationSnapshot) and (
         local.prc_name != remote.prc_name or local.exe != remote.exe or local.session_ident != remote.session_ident
         or local.observed_via != remote.observed_via
-        or local.application and remote.application and local.application.ident != remote.application.ident
+        or (local.application and remote.application and local.application.ident != remote.application.ident)
     ):
         return None
 
@@ -90,7 +90,7 @@ def _merge_restored(
         if local.finished is not None:
             updates["finished"] = remote.observed_at
 
-    if isinstance(local, ApplicationSnapshot) and (local.application is None or not fresh and remote.application):
+    if isinstance(local, ApplicationSnapshot) and (local.application is None or (not fresh and remote.application)):
         updates["application"] = remote.application
 
     return local.model_copy(update=updates)

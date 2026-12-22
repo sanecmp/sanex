@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from dbus_fast.constants import MessageType
 
+
 class FakeBus:
     """Minimal ordered system-bus double."""
 

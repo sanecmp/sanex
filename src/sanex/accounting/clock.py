@@ -97,7 +97,7 @@ class ActiveTimeClock:
         self._boundary = timestamp if interrupted else ended
         return AccountingStep(timestamp, started, ended, interrupted)
 
-    def set_sleeping(self, sleeping: bool) -> AccountingStep:
+    def set_sleeping(self, *, sleeping: bool) -> AccountingStep:
         """Capture a transition before waiting for the account lock."""
         step = self.sample()
         self._sleeping = sleeping

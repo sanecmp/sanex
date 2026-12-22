@@ -5,12 +5,13 @@ from typing import Any
 import pytest
 from sanelib.protocol import Interval, decode_config
 
+from sanex.accounting.runtime import AccountRuntime
 from sanex.accounting.session import (
     SessionLimit,
     SessionQuota,
 )
-from sanex.accounting.runtime import AccountRuntime
 from sanex.model.state import RangeOccurrence, decode_runtime_state
+
 
 def occurrence_and_rule(
     config_payload: dict[str, Any],

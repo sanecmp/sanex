@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Annotated, Protocol
 
 from dbus_fast import DBusError, Message, Variant
+from dbus_fast.aio import MessageBus
 from dbus_fast.annotations import (
     DBusBool,
     DBusInt32,
@@ -17,7 +18,6 @@ from dbus_fast.annotations import (
     DBusUInt32,
     DBusVariant,
 )
-from dbus_fast.aio import MessageBus
 from dbus_fast.constants import MessageType, NameFlag, PropertyAccess, RequestNameReply
 from dbus_fast.service import ServiceInterface, dbus_property, method, signal
 
@@ -180,13 +180,13 @@ class DbusMenuModel:
         elif ident == STATUS_ITEM:
             properties = {
                 "label": Variant("s", presentation.status_label),
-                "enabled": Variant("b", False),
+                "enabled": Variant("b", False),  # noqa: FBT003 - boolean variant payload, not a flag
             }
 
         elif ident == BREAK_ITEM and presentation.break_label is not None:
             properties = {
                 "label": Variant("s", presentation.break_label),
-                "enabled": Variant("b", False),
+                "enabled": Variant("b", False),  # noqa: FBT003 - boolean variant payload, not a flag
             }
 
         elif ident == SEPARATOR_ITEM:
@@ -195,7 +195,7 @@ class DbusMenuModel:
         elif ident == ABOUT_ITEM:
             properties = {
                 "label": Variant("s", presentation.about_label),
-                "enabled": Variant("b", True),
+                "enabled": Variant("b", True),  # noqa: FBT003 - boolean variant payload, not a flag
             }
 
         else:

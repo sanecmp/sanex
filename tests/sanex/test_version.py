@@ -7,6 +7,7 @@ import pytest
 
 from sanex import version
 
+
 @pytest.mark.parametrize(
     ("metadata_version", "expected"),
     [

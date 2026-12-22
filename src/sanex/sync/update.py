@@ -9,6 +9,7 @@ from upmyapp_client import Client, UmaConnectionError, UmaError, UmaRequestError
 
 from .commands import CommandStore, UpdateRequest
 
+
 @dataclass(frozen=True, slots=True)
 class UpdateHandler:
     """Track one local UMA operation without stopping the service ourselves."""

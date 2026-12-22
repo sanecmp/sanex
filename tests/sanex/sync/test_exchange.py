@@ -14,6 +14,7 @@ from sanex.sync.discovery import SaneaEndpoint
 from sanex.sync.exchange import SyncExchange, SyncSnapshot
 from sanex.sync.protocol import parse_sync_response
 
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("lost", [True, False])
 async def test_exchange_runs_channels_in_order_and_executes_accepted_commands(

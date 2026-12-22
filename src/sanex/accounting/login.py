@@ -28,8 +28,8 @@ def _reconcile_login_sessions(
     sessions: Iterable[LoginSession],
     timestamp: int,
     elapsed: int,
-    existing: bool = False,
     *,
+    existing: bool = False,
     accounted_until: int | None = None,
 ) -> SessionReconciliation:
     """Reconcile graphical sessions for one account and emit changed snapshots."""
@@ -91,10 +91,7 @@ def _reconcile_login_sessions(
 
     ended_runs = tuple(sorted(previous.values(), key=lambda run: run.sess_ident))
 
-    for run in ended_runs:
-
-        if (record := runtime.finish_login(run)) is not None:
-            records.append(record)
+    records.extend(record for run in ended_runs if (record := runtime.finish_login(run)) is not None)
 
     state.sess_runs = current_runs
     return SessionReconciliation(

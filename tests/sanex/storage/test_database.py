@@ -13,6 +13,7 @@ from sanex.exceptions import ActivityStorageError
 from sanex.storage import database
 from sanex.storage.database import ActivityDatabase
 
+
 def test_private_reopen_and_migration_after_verified_backup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = tmp_path / "private" / "state.db"
 
@@ -43,7 +44,9 @@ def test_private_reopen_and_migration_after_verified_backup(tmp_path: Path, monk
 
     assert versions == [initial_version]
 
-@pytest.mark.parametrize(("pragma", "message"), [("application_id = 88", "Unknown"), ("user_version = 9999", "Unsupported")])
+@pytest.mark.parametrize(
+    ("pragma", "message"), [("application_id = 88", "Unknown"), ("user_version = 9999", "Unsupported")],
+)
 def test_newer_or_unrecognized_file_remains_intact(tmp_path: Path, pragma: str, message: str) -> None:
     path = tmp_path / "state.db"
 

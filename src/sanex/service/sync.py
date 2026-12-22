@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Protocol
 
 from sanelib.protocol import Config, DiscoveredAccount, SyncRequest, SyncResponse
 
-from ..platform.accounts import AccountDiscovery
 from ..exceptions import ActivityStorageError, SyncHttpStatusError, SyncProtocolError, SyncTransportError
+from ..platform.accounts import AccountDiscovery
 from ..sync.activity import ActivityClient, ActivitySender
 from ..sync.commands import CommandStore
 from ..sync.exchange import SyncSnapshot

@@ -14,6 +14,7 @@ from sanex.exceptions import ActivityStorageError
 from sanex.model.state import decode_runtime_state
 from sanex.storage.activity import ActivityStore
 
+
 @pytest.fixture
 def store(tmp_path: Path) -> Iterator[ActivityStore]:
     storage = ActivityStore.open(tmp_path / "accounts")
@@ -23,7 +24,9 @@ def store(tmp_path: Path) -> Iterator[ActivityStore]:
     finally:
         storage.close()
 
-def test_save_keeps_histories_separate_and_respects_threshold(store: ActivityStore, runtime_payload: dict[str, Any]) -> None:
+def test_save_keeps_histories_separate_and_respects_threshold(
+    store: ActivityStore, runtime_payload: dict[str, Any],
+) -> None:
     state = decode_runtime_state(runtime_payload)
     state.prc_runs[0].reported = False
     store.save(1001, state)
@@ -37,7 +40,9 @@ def test_save_keeps_histories_separate_and_respects_threshold(store: ActivitySto
     assert list(store.iter_pending(1002)) == [state.sess_runs[0].build_snapshot()]
     assert stat.S_IMODE(store.database.path.stat().st_mode) == 0o600
     assert store.database.connection.execute("SELECT COUNT(*) FROM activity").fetchone() == (3,)
-    assert all("segments" not in row[0] for row in store.database.connection.execute("SELECT payload FROM account_state"))
+    assert all(
+        "segments" not in row[0] for row in store.database.connection.execute("SELECT payload FROM account_state")
+    )
 
 def test_failure_retains_pending_changes_and_prior_quota(store: ActivityStore, runtime_payload: dict[str, Any]) -> None:
     state = decode_runtime_state(runtime_payload)
@@ -60,7 +65,9 @@ def test_failure_retains_pending_changes_and_prior_quota(store: ActivityStore, r
     assert not state.pending
     assert store.load_account(1001) == state
 
-def test_lower_threshold_requeues_process_without_elapsed_time(store: ActivityStore, runtime_payload: dict[str, Any]) -> None:
+def test_lower_threshold_requeues_process_without_elapsed_time(
+    store: ActivityStore, runtime_payload: dict[str, Any],
+) -> None:
     state = decode_runtime_state(runtime_payload)
     process = state.prc_runs[0]
     process.reported = False
@@ -70,7 +77,9 @@ def test_lower_threshold_requeues_process_without_elapsed_time(store: ActivitySt
     store.save(1001, state)
     assert process.build_snapshot() in store.iter_pending(1001)
 
-def test_late_acknowledgement_does_not_remove_new_revision(store: ActivityStore, runtime_payload: dict[str, Any]) -> None:
+def test_late_acknowledgement_does_not_remove_new_revision(
+    store: ActivityStore, runtime_payload: dict[str, Any],
+) -> None:
     state = decode_runtime_state(runtime_payload)
     session = state.sess_runs[0]
     session.revision = 7
