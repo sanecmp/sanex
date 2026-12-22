@@ -1,0 +1,9 @@
+[Unit]
+Description=Start sanex after registration
+
+[Path]
+PathExists={{ app_dir }}/private/registration/config.json
+Unit=sanex.service
+
+[Install]
+WantedBy=multi-user.target

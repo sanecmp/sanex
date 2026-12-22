@@ -1,0 +1,6 @@
+name: sanex
+uma_required: "0.4.0"
+sources:
+  pypi: https://pypi.org/simple/
+components:
+  sanex: {}

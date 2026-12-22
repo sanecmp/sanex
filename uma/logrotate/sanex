@@ -1,0 +1,9 @@
+/opt/sanex/private/sanex.log {
+    size 1M
+    rotate 4
+    missingok
+    notifempty
+    compress
+    copytruncate
+    create 0600 root root
+}
