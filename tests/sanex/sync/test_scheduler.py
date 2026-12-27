@@ -153,3 +153,39 @@ async def test_connection_changes_are_logged_without_repeating_unchanged_failure
         "Sanea connection restored",
         "Synchronization completed",
     ]
+
+@pytest.mark.asyncio
+async def test_requests_wake_one_worker_even_during_an_exchange() -> None:
+    stop = asyncio.Event()
+    waiting = asyncio.Event()
+    calls = []
+
+    async def exchange() -> bool:
+        calls.append("start")
+
+        if len(calls) == 3:
+            scheduler.request_sync()
+            scheduler.request_sync()
+            await asyncio.sleep(0)
+
+        if len(calls) == 5:
+            stop.set()
+
+        calls.append("end")
+        return True
+
+    async def waiter(stop_requested: asyncio.Event, delay: float) -> bool:
+        waiting.set()
+        await stop_requested.wait()
+        return True
+
+    config = SimpleNamespace(sync_interval=300, discovery_interval=30)
+    scheduler = SyncScheduler(lambda: config, SimpleNamespace(run=exchange), waiter)
+
+    async with asyncio.timeout(2):
+        worker = asyncio.create_task(scheduler.run(stop))
+        await waiting.wait()
+        scheduler.request_sync()
+        await worker
+
+    assert calls == ["start", "end"] * 3

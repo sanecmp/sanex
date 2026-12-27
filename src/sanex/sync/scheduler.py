@@ -3,7 +3,7 @@
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from sanelib.protocol import Config
@@ -16,6 +16,8 @@ class FullExchange(Protocol):
     """Prepare and run one complete discovery-led synchronization cycle."""
 
     async def run(self) -> bool: ...
+
+    async def flush_activity(self) -> None: ...
 
 async def _wait_for_stop(stop_requested: asyncio.Event, delay: float) -> bool:
     try:
@@ -34,6 +36,27 @@ class SyncScheduler:
     exchange: FullExchange
     waiter: Callable[[asyncio.Event, float], Awaitable[bool]] = _wait_for_stop
     delay_limit: float | None = None
+    _requested: asyncio.Event = field(default_factory=asyncio.Event, init=False, repr=False)
+
+    def request_sync(self) -> None:
+        """Wake the single worker, coalescing requests made during an exchange."""
+        self._requested.set()
+
+    async def flush_activity(self) -> None:
+        """Send only activity after the worker has stopped."""
+        await self.exchange.flush_activity()
+
+    async def _wait(self, stop_requested: asyncio.Event, delay: float) -> bool:
+        timer = asyncio.create_task(self.waiter(stop_requested, delay))
+        wake = asyncio.create_task(self._requested.wait())
+        try:
+            done, _ = await asyncio.wait((timer, wake), return_when=asyncio.FIRST_COMPLETED)
+            return timer in done and timer.result()
+
+        finally:
+            timer.cancel()
+            wake.cancel()
+            await asyncio.gather(timer, wake, return_exceptions=True)
 
     async def run_once(self) -> bool:
         """Run one complete exchange attempt without overlap."""
@@ -44,6 +67,7 @@ class SyncScheduler:
         previous_outcome: str | None = None
 
         while not stop_requested.is_set():
+            self._requested.clear()
             outcome = "online"
             try:
                 successful = await self.run_once()
@@ -83,5 +107,5 @@ class SyncScheduler:
             if delay_limit is not None:
                 delay = min(delay, delay_limit)
 
-            if await self.waiter(stop_requested, delay):
+            if await self._wait(stop_requested, delay):
                 break

@@ -750,3 +750,27 @@ async def test_unreadable_owner_preserves_its_run_without_exempting_other_window
     assert editor_run in state.prc_runs
     assert editor_run.duration == 5
     assert editor_run.wnds == [43]
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("closing", [True, False])
+async def test_slow_termination_warns_only_once_for_a_still_usable_session(
+    config_payload: dict[str, Any], runtime_payload: dict[str, Any], caplog: pytest.LogCaptureFixture, closing: bool,
+) -> None:
+    config_payload["schedules"][0]["intervals"][0]["max_duration"] = 817
+    state = decode_runtime_state(runtime_payload)
+    state.occurrences[0].date = date(2026, 10, 2)
+    observation, process = account_observation(state)
+    cycle, terminator, closer, saver = build_cycle(decode_config(config_payload), state, process)
+    await cycle.run((observation,), step(ACTIVE_TIMESTAMP, 5))
+
+    if closing:
+        observation = SessionObservation(observation.session.model_copy(update={"state": SessionState.CLOSING}), None)
+
+    await cycle.run((observation,), step(ACTIVE_TIMESTAMP + 29, 29))
+    assert "remains available" not in caplog.text
+
+    await cycle.run((observation,), step(ACTIVE_TIMESTAMP + 30, 1))
+    await cycle.run((observation,), step(ACTIVE_TIMESTAMP + 60, 30))
+
+    assert terminator.calls == ["3"]
+    assert caplog.text.count("remains available") == (0 if closing else 1)

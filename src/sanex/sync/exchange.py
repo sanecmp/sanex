@@ -77,3 +77,10 @@ class SyncExchange:
 
         await self.state.finish()
         return True
+
+    async def flush_activity(self) -> None:
+        """Deliver pending observations without fetching commands or uploading logs."""
+        endpoint = await self.discovery.discover()
+
+        if endpoint is not None:
+            await self.state.send_activity(self.client, endpoint.base_url)

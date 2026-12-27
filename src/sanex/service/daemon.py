@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from sanelib.protocol import Config
+from sanelib.protocol import Config, SessionSnapshot
 
 from ..accounting.app import build_application_index
 from ..accounting.clock import AccountingStep, ActiveTimeClock
@@ -50,10 +50,11 @@ from ..version import get_installed_version
 from .applications import create_application_resolver, get_process_rules
 from .process_observation import ProcessObserver
 from .runtime import RuntimeRepository
-from .supervisor import Supervisor
+from .supervisor import AccountWalkResult, Supervisor
 from .sync import ServiceSyncState
 from .window_agents import WindowAgentManager
 
+SHUTDOWN_UPLOAD_TIMEOUT = 3.0
 DEFAULT_BOOT_IDENT_PATH = Path("/proc/sys/kernel/random/boot_id")
 DEFAULT_WINDOW_AGENT_PATH = Path("/opt/sanex/bin/sanex-window-agent")
 logger = logging.getLogger(__name__)
@@ -63,6 +64,7 @@ class ServiceWalkResult(Protocol):
 
     timestamp: int
     sessions: tuple[LoginSession, ...]
+    accounts: tuple[AccountWalkResult, ...]
 
 class ServiceSupervisor(Protocol):
     """Accounting supervisor operations used by the service loop."""
@@ -99,7 +101,11 @@ class ServiceStateSaver(Protocol):
 class ServiceSyncScheduler(Protocol):
     """Background synchronization scheduler owned by the service."""
 
+    def request_sync(self) -> None: ...
+
     async def run(self, stop_requested: asyncio.Event) -> None: ...
+
+    async def flush_activity(self) -> None: ...
 
 class ServiceAsyncCloser(Protocol):
     """Asynchronous network resource closed during service shutdown."""
@@ -262,6 +268,7 @@ class SanexService:
         )
         sync_task: asyncio.Task[None] | None = None
         stop_reason = "stop requested"
+        flush = False
         try:
             await self.logind.connect()
             self._connected = True
@@ -290,6 +297,7 @@ class SanexService:
             )
 
             await self._observe(sync_task)
+            flush = True
 
         except asyncio.CancelledError:
             stop_reason = "cancelled"
@@ -305,7 +313,7 @@ class SanexService:
             if sync_task is not None:
                 sync_task.cancel()
 
-            shutdown = asyncio.create_task(self._shutdown(sync_task))
+            shutdown = asyncio.create_task(self._shutdown(sync_task, flush=flush))
             try:
                 await asyncio.shield(shutdown)
 
@@ -388,7 +396,25 @@ class SanexService:
             ScheduleResolver.for_config(config),
         ).build(account, sess_ident, timestamp)
 
-    async def _shutdown(self, sync_task: asyncio.Task[None] | None) -> None:
+    async def _flush_activity(self) -> None:
+
+        if self.sync_scheduler is None:
+            return
+
+        uids = (account.uid for account in self.config.accounts if account.collect)
+
+        if not self.runtime_repository.store.can_flush(uids):
+            return
+
+        try:
+
+            async with asyncio.timeout(SHUTDOWN_UPLOAD_TIMEOUT):
+                await self.sync_scheduler.flush_activity()
+
+        except (TimeoutError, SaneaException) as error:
+            logger.debug("Final activity upload deferred (%s)", type(error).__name__)
+
+    async def _shutdown(self, sync_task: asyncio.Task[None] | None, *, flush: bool) -> None:
         self._indicator_sessions = frozenset()
 
         if sync_task is not None:
@@ -407,6 +433,13 @@ class SanexService:
 
             except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
                 errors.append(("finish accounting backup", error))
+
+        if flush and not errors:
+            try:
+                await self._flush_activity()
+
+            except Exception as error:  # noqa: BLE001 - collect cleanup failures, continue shutdown
+                errors.append(("flush activity", error))
 
         try:
             self.runtime_repository.store.close()
@@ -477,6 +510,13 @@ class SanexService:
         async with self._state_lock:
             result = await self.supervisor.walk(existing=existing, step=step)
             self._publish_indicator(result)
+
+        if self.sync_scheduler is not None and any(
+            isinstance(record, SessionSnapshot) and record.finished is not None
+            for account in result.accounts if account.result is not None and account.result.saved
+            for record in account.result.records
+        ):
+            self.sync_scheduler.request_sync()
 
         if self._backup_task is not None:
 

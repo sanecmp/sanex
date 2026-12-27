@@ -414,6 +414,8 @@ async def test_failed_recovery_backup_defers_upload_across_restarts(tmp_path: Pa
             restored = store.load_account(UID)
             sender = ActivitySender(store, asyncio.Lock(), lambda uid, restored=restored: restored, lambda uid: True)
 
+            assert not store.can_flush((UID,))
+
             with patch("sanex.storage.activity.backup_database", side_effect=OSError("disk full")):
 
                 with pytest.raises(ActivityStorageError, match="Cannot create accounting backup"):

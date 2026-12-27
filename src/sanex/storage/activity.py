@@ -145,6 +145,34 @@ class ActivityStore:
         with handle_sqlite_errors():
             return load_checkpoint(self.database.connection, uid)
 
+    def can_flush(self, uids: Iterable[int]) -> bool:
+        """Leave recovery and its mandatory backup to a normal synchronization cycle."""
+        connection = self.database.connection
+
+        with handle_sqlite_errors():
+            required, = connection.execute("SELECT backup_required FROM installation").fetchone()
+
+            if required:
+                return False
+
+            pending = False
+
+            for uid in uids:
+
+                if connection.execute("""
+                    SELECT 1 FROM activity
+                    WHERE uid=? AND delivery!='blocked' AND recovery_boundary IS NOT NULL LIMIT 1
+                """, (uid,)).fetchone():
+                    return False
+
+                if connection.execute("""
+                    SELECT 1 FROM activity WHERE uid=? AND delivery='pending'
+                    UNION ALL SELECT 1 FROM enforcement_failure WHERE uid=? AND delivery='pending' LIMIT 1
+                """, (uid, uid)).fetchone():
+                    pending = True
+
+            return pending
+
     def iter_pending(self, uid: int) -> Iterator[ActivityRecord]:
         """Yield one payload at a time without retaining a cursor across network I/O."""
         connection = self.database.connection

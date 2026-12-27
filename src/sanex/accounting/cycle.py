@@ -19,6 +19,7 @@ from .runtime import AccountRuntime
 from .schedule import ScheduleResolver
 
 logger = logging.getLogger(__name__)
+_TERMINATION_GRACE = 30
 
 @dataclass(frozen=True, slots=True)
 class SessionObservation:
@@ -60,6 +61,7 @@ class AccountCycle:
     _app_policy: AppPolicyEvaluator = field(init=False, repr=False)
     _session_enforcer: SessionEnforcer = field(init=False, repr=False)
     _app_enforcer: AppEnforcer = field(init=False, repr=False)
+    _termination_wait: dict[str, int] = field(default_factory=dict, init=False, repr=False)
     _unsaved_elapsed: int = field(default=0, init=False, repr=False)
     _saved_once: bool = field(default=False, init=False, repr=False)
 
@@ -173,10 +175,18 @@ class AccountCycle:
 
             if self.enforcement_enabled:
 
+                for run in session_result.ended:
+                    self._termination_wait.pop(run.sess_ident, None)
+
                 for item in decisions:
 
                     if await self._session_enforcer.enforce(item.sess_ident, item.decision):
                         saved = True
+                        self._termination_wait[item.sess_ident] = 0
+
+                    elif item.sess_ident in self._termination_wait:
+                        session = observations_by_ident[item.sess_ident].session
+                        self._check_termination(session, elapsed)
 
                 if saved:
                     self._mark_saved()
@@ -193,6 +203,22 @@ class AccountCycle:
             app_decision=app_decision,
             saved=saved,
         )
+
+    def _check_termination(self, session: LoginSession, elapsed: int) -> None:
+        waited = self._termination_wait[session.ident] + elapsed
+
+        if not session.is_ready():
+            del self._termination_wait[session.ident]
+
+        elif waited >= _TERMINATION_GRACE:
+            del self._termination_wait[session.ident]
+            logger.warning(
+                "Session %s for UID %d remains available %d seconds after termination request",
+                session.ident, session.uid, waited,
+            )
+
+        else:
+            self._termination_wait[session.ident] = waited
 
     def _observe_applications(
         self,

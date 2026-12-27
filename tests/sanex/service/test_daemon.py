@@ -8,13 +8,14 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
-from sanelib.protocol import Config, SessionSnapshot, decode_config
+from sanelib.protocol import ActivityBatch, ActivityReceipt, ActivityResult, Config, SessionSnapshot, decode_config
 
 from sanex.accounting.clock import AccountingStep, ActiveTimeClock
 from sanex.accounting.runtime import AccountRuntime
-from sanex.exceptions import ActivityStorageError, ServiceError, StorageError
+from sanex.exceptions import ActivityStorageError, ServiceError, StorageError, SyncTransportError
 from sanex.model.indicator import IndicatorStatus
 from sanex.model.session import LoginSession, SessionState, SessionType
 from sanex.model.state import RuntimeState, decode_runtime_state
@@ -29,12 +30,15 @@ from sanex.service.runtime import RuntimeRepository
 from sanex.storage.activity import ActivityStore
 from sanex.storage.config import ConfigStore
 from sanex.storage.pki import PkiPaths
+from sanex.sync.discovery import SaneaEndpoint
+from sanex.sync.exchange import SyncExchange
 
 
 @dataclass(frozen=True, slots=True)
 class FakeWalkResult:
     timestamp: int
     sessions: tuple[LoginSession, ...] = ()
+    accounts: tuple = ()
 
 class FakeSupervisor:
     def __init__(self, clock: ActiveTimeClock | None = None) -> None:
@@ -1048,3 +1052,70 @@ def test_factory_disables_update_handler_for_safe_development(
     executor = service.sync_scheduler.exchange.state.command_executor
     assert executor.handlers == {}
     service.runtime_repository.store.close()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("outcome", ["stored", "timeout", "offline"])
+async def test_logout_wakes_sync_and_stop_flushes_committed_activity(
+    tmp_path: Path, config_payload: dict[str, Any], monkeypatch: pytest.MonkeyPatch, outcome: str,
+) -> None:
+    logind = FakeLogind()
+    logind.snapshot = (indicator_session(),)
+    factory = service_factory(tmp_path, config_payload, "boot-current")
+    factory.enforcement_enabled = False
+    factory.logind_factory = lambda: logind
+    factory.window_agents_factory = lambda path: FakeWindowAgents()
+    factory.pki_paths = FakePkiPaths(tmp_path / "pki")
+    client = AsyncMock()
+    factory.sync_client_factory = lambda context: client
+    factory.discovery = AsyncMock()
+    factory.discovery.discover.return_value = SaneaEndpoint("192.0.2.10", 8443)
+    service = factory.create()
+    service.install_signal_handlers = False
+    service.indicator_server = None
+    workers = []
+    uploaded = []
+
+    async def exchange() -> bool:
+        workers.append(asyncio.current_task())
+
+        if len(workers) == 1:
+            logind.snapshot = ()
+            logind.sleep_changes.append(True)
+            return True
+
+        completed, = service.runtime_repository.store.iter_pending(1001)
+        assert completed.finished is not None
+        service.request_stop()
+        return True
+
+    async def upload(url: str, uid: int, batch: ActivityBatch) -> ActivityReceipt:
+        assert uid == 1001 and all(worker.done() for worker in workers)
+        completed, = batch.records
+        uploaded.append(completed)
+
+        if outcome == "timeout":
+            await asyncio.Event().wait()
+
+        if outcome == "offline":
+            raise SyncTransportError("activity", OSError("offline"))
+
+        return ActivityReceipt(results=(
+            ActivityResult(ident=completed.ident, revision=completed.revision, status="stored"),
+        ))
+
+    if outcome == "timeout":
+        monkeypatch.setattr("sanex.service.daemon.SHUTDOWN_UPLOAD_TIMEOUT", 0)
+
+    client.upload_activity.side_effect = upload
+    monkeypatch.setattr(SyncExchange, "run", staticmethod(exchange))
+
+    await asyncio.wait_for(service.run(), timeout=2)
+
+    assert len(workers) == 2 and workers[0] is workers[1]
+    client.upload_activity.assert_awaited_once()
+    client.sync.assert_not_awaited()
+    client.upload_log.assert_not_awaited()
+    client.close.assert_awaited_once()
+
+    with closing(ActivityStore.open(factory.accounts_root)) as store:
+        assert list(store.iter_pending(1001)) == ([] if outcome == "stored" else uploaded)
